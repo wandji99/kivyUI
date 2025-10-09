@@ -1,4 +1,4 @@
-# 🎨 KivyUI - Bibliothèque de widgets modernes pour Kivy
+# 🎨 KivyUI - Bibliothèque de widgets modernes pour Kivy, inspiré du travail de El3phanten
 
 Une bibliothèque complète de widgets modernes pour Kivy, inspirée de NuxtUI.
 
