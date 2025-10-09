@@ -1,0 +1,1832 @@
+{
+  "name": "UBadge",
+  "class_name": "UBadge",
+  "description": "Badge texte général",
+  "category": "Feedback",
+  "properties": [
+    {
+      "name": "anchors",
+      "type": "DictProperty",
+      "description": "The anchors property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.anchors = value"
+    },
+    {
+      "name": "background_color",
+      "type": "AliasProperty",
+      "description": "The background_color property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.background_color = value"
+    },
+    {
+      "name": "badge_height",
+      "type": "NumericProperty",
+      "description": "The badge_height property of the widget.",
+      "default_value": 24,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.badge_height = 42"
+    },
+    {
+      "name": "base_direction",
+      "type": "OptionProperty",
+      "description": "The base_direction property of the widget.",
+      "default_value": null,
+      "possible_values": [
+        "ltr",
+        "rtl",
+        "weak_rtl",
+        "weak_ltr",
+        null
+      ],
+      "required": false,
+      "example_usage": "widget.base_direction = value"
+    },
+    {
+      "name": "bold",
+      "type": "BooleanProperty",
+      "description": "The bold property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.bold = True"
+    },
+    {
+      "name": "center",
+      "type": "ReferenceListProperty",
+      "description": "The center property of the widget.",
+      "default_value": "(<AliasProperty name=center_x>, <AliasProperty name=center_y>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.center = value"
+    },
+    {
+      "name": "center_x",
+      "type": "AliasProperty",
+      "description": "The center_x property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.center_x = value"
+    },
+    {
+      "name": "center_y",
+      "type": "AliasProperty",
+      "description": "The center_y property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.center_y = value"
+    },
+    {
+      "name": "children",
+      "type": "ListProperty",
+      "description": "The children property of the widget.",
+      "default_value": [],
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.children = [1, 2, 3]"
+    },
+    {
+      "name": "cls",
+      "type": "ListProperty",
+      "description": "The cls property of the widget.",
+      "default_value": [],
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.cls = [1, 2, 3]"
+    },
+    {
+      "name": "color_theme",
+      "type": "StringProperty",
+      "description": "The color_theme property of the widget.",
+      "default_value": "gray",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.color_theme = \"example_value\""
+    },
+    {
+      "name": "disabled",
+      "type": "AliasProperty",
+      "description": "The disabled property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.disabled = value"
+    },
+    {
+      "name": "ellipsis_options",
+      "type": "DictProperty",
+      "description": "The ellipsis_options property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.ellipsis_options = value"
+    },
+    {
+      "name": "font_blended",
+      "type": "BooleanProperty",
+      "description": "The font_blended property of the widget.",
+      "default_value": true,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_blended = True"
+    },
+    {
+      "name": "font_context",
+      "type": "StringProperty",
+      "description": "The font_context property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_context = \"example_value\""
+    },
+    {
+      "name": "font_direction",
+      "type": "OptionProperty",
+      "description": "The font_direction property of the widget.",
+      "default_value": "ltr",
+      "possible_values": [
+        "rtl",
+        "ltr",
+        "ttb",
+        "btt"
+      ],
+      "required": false,
+      "example_usage": "widget.font_direction = value"
+    },
+    {
+      "name": "font_family",
+      "type": "StringProperty",
+      "description": "The font_family property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_family = \"example_value\""
+    },
+    {
+      "name": "font_features",
+      "type": "StringProperty",
+      "description": "The font_features property of the widget.",
+      "default_value": "",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_features = \"example_value\""
+    },
+    {
+      "name": "font_hinting",
+      "type": "OptionProperty",
+      "description": "The font_hinting property of the widget.",
+      "default_value": "normal",
+      "possible_values": [
+        null,
+        "normal",
+        "light",
+        "mono"
+      ],
+      "required": false,
+      "example_usage": "widget.font_hinting = value"
+    },
+    {
+      "name": "font_kerning",
+      "type": "BooleanProperty",
+      "description": "The font_kerning property of the widget.",
+      "default_value": true,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_kerning = True"
+    },
+    {
+      "name": "font_name",
+      "type": "StringProperty",
+      "description": "The font_name property of the widget.",
+      "default_value": "Roboto",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_name = \"example_value\""
+    },
+    {
+      "name": "font_script_name",
+      "type": "OptionProperty",
+      "description": "The font_script_name property of the widget.",
+      "default_value": "Latn",
+      "possible_values": [
+        "Zyyy",
+        "Latn",
+        "Hani",
+        "Cyrl",
+        "Hira",
+        "Kana",
+        "Thai",
+        "Arab",
+        "Hang",
+        "Deva",
+        "Grek",
+        "Hebr",
+        "Taml",
+        "Knda",
+        "Geor",
+        "Mlym",
+        "Telu",
+        "Mymr",
+        "Gujr",
+        "Beng",
+        "Guru",
+        "Laoo",
+        "Zinh",
+        "Khmr",
+        "Tibt",
+        "Sinh",
+        "Ethi",
+        "Thaa",
+        "Orya",
+        "Zzzz",
+        "Cans",
+        "Syrc",
+        "Bopo",
+        "Nkoo",
+        "Cher",
+        "Yiii",
+        "Samr",
+        "Copt",
+        "Mong",
+        "Glag",
+        "Vaii",
+        "Bali",
+        "Tfng",
+        "Bamu",
+        "Batk",
+        "Cham",
+        "Java",
+        "Kali",
+        "Lepc",
+        "Limb",
+        "Lisu",
+        "Mand",
+        "Mtei",
+        "Talu",
+        "Olck",
+        "Saur",
+        "Sund",
+        "Sylo",
+        "Tale",
+        "Lana",
+        "Avst",
+        "Brah",
+        "Bugi",
+        "Buhd",
+        "Cari",
+        "Xsux",
+        "Cprt",
+        "Dsrt",
+        "Egyp",
+        "Goth",
+        "Hano",
+        "Armi",
+        "Phli",
+        "Prti",
+        "Kthi",
+        "Khar",
+        "Linb",
+        "Lyci",
+        "Lydi",
+        "Ogam",
+        "Ital",
+        "Xpeo",
+        "Sarb",
+        "Orkh",
+        "Osma",
+        "Phag",
+        "Phnx",
+        "Rjng",
+        "Runr",
+        "Shaw",
+        "Tglg",
+        "Tagb",
+        "Ugar",
+        "Cakm",
+        "Merc",
+        "Mero",
+        "Plrd",
+        "Shrd",
+        "Sora",
+        "Takr",
+        "Brai",
+        "Aghb",
+        "Bass",
+        "Dupl",
+        "Elba",
+        "Gran",
+        "Khoj",
+        "Lina",
+        "Mahj",
+        "Mani",
+        "Modi",
+        "Mroo",
+        "Narb",
+        "Nbat",
+        "Palm",
+        "Pauc",
+        "Perm",
+        "Phlp",
+        "Sidd",
+        "Sind",
+        "Tirh",
+        "Wara",
+        "Ahom",
+        "Hluw",
+        "Hatr",
+        "Mult",
+        "Hung",
+        "Sgnw",
+        "Adlm",
+        "Bhks",
+        "Marc",
+        "Osge",
+        "Tang",
+        "Newa",
+        "Gonm",
+        "Nshu",
+        "Soyo",
+        "Zanb",
+        "Dogr",
+        "Gong",
+        "Rohg",
+        "Maka",
+        "Medf",
+        "Sogo",
+        "Sogd",
+        "Elym",
+        "Hmnp",
+        "Nand",
+        "Wcho",
+        "Chrs",
+        "Diak",
+        "Kits",
+        "Yezi",
+        "Cpmn",
+        "Ougr",
+        "Tnsa",
+        "Toto",
+        "Vith",
+        "Kawi",
+        "Nagm"
+      ],
+      "required": false,
+      "example_usage": "widget.font_script_name = value"
+    },
+    {
+      "name": "font_size",
+      "type": "NumericProperty",
+      "description": "The font_size property of the widget.",
+      "default_value": 12,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.font_size = 42"
+    },
+    {
+      "name": "halign",
+      "type": "OptionProperty",
+      "description": "The halign property of the widget.",
+      "default_value": "auto",
+      "possible_values": [
+        "left",
+        "center",
+        "right",
+        "justify",
+        "auto"
+      ],
+      "required": false,
+      "example_usage": "widget.halign = value"
+    },
+    {
+      "name": "height",
+      "type": "NumericProperty",
+      "description": "The height property of the widget.",
+      "default_value": 100,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.height = 42"
+    },
+    {
+      "name": "ids",
+      "type": "DictProperty",
+      "description": "The ids property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.ids = value"
+    },
+    {
+      "name": "is_shortened",
+      "type": "BooleanProperty",
+      "description": "The is_shortened property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.is_shortened = True"
+    },
+    {
+      "name": "italic",
+      "type": "BooleanProperty",
+      "description": "The italic property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.italic = True"
+    },
+    {
+      "name": "limit_render_to_text_bbox",
+      "type": "BooleanProperty",
+      "description": "The limit_render_to_text_bbox property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.limit_render_to_text_bbox = True"
+    },
+    {
+      "name": "line_height",
+      "type": "NumericProperty",
+      "description": "The line_height property of the widget.",
+      "default_value": 1.0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.line_height = 42"
+    },
+    {
+      "name": "markup",
+      "type": "BooleanProperty",
+      "description": "The markup property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.markup = True"
+    },
+    {
+      "name": "max_lines",
+      "type": "NumericProperty",
+      "description": "The max_lines property of the widget.",
+      "default_value": 0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.max_lines = 42"
+    },
+    {
+      "name": "mipmap",
+      "type": "BooleanProperty",
+      "description": "The mipmap property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.mipmap = True"
+    },
+    {
+      "name": "motion_filter",
+      "type": "DictProperty",
+      "description": "The motion_filter property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.motion_filter = value"
+    },
+    {
+      "name": "opacity",
+      "type": "NumericProperty",
+      "description": "The opacity property of the widget.",
+      "default_value": 1.0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.opacity = 42"
+    },
+    {
+      "name": "outline_width",
+      "type": "NumericProperty",
+      "description": "The outline_width property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.outline_width = 42"
+    },
+    {
+      "name": "padding",
+      "type": "VariableListProperty",
+      "description": "The padding property of the widget.",
+      "default_value": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.padding = value"
+    },
+    {
+      "name": "padding_x",
+      "type": "NumericProperty",
+      "description": "The padding_x property of the widget.",
+      "default_value": 12,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.padding_x = 42"
+    },
+    {
+      "name": "padding_y",
+      "type": "NumericProperty",
+      "description": "The padding_y property of the widget.",
+      "default_value": 0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.padding_y = 42"
+    },
+    {
+      "name": "parent",
+      "type": "ObjectProperty",
+      "description": "The parent property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.parent = value"
+    },
+    {
+      "name": "pos",
+      "type": "ReferenceListProperty",
+      "description": "The pos property of the widget.",
+      "default_value": "(<NumericProperty name=x>, <NumericProperty name=y>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.pos = value"
+    },
+    {
+      "name": "pos_hint",
+      "type": "ObjectProperty",
+      "description": "The pos_hint property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.pos_hint = value"
+    },
+    {
+      "name": "radius_value",
+      "type": "NumericProperty",
+      "description": "The radius_value property of the widget.",
+      "default_value": 6,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.radius_value = 42"
+    },
+    {
+      "name": "refs",
+      "type": "DictProperty",
+      "description": "The refs property of the widget.",
+      "default_value": {},
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.refs = value"
+    },
+    {
+      "name": "right",
+      "type": "AliasProperty",
+      "description": "The right property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.right = value"
+    },
+    {
+      "name": "rounded",
+      "type": "BooleanProperty",
+      "description": "The rounded property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.rounded = True"
+    },
+    {
+      "name": "shorten",
+      "type": "BooleanProperty",
+      "description": "The shorten property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.shorten = True"
+    },
+    {
+      "name": "shorten_from",
+      "type": "OptionProperty",
+      "description": "The shorten_from property of the widget.",
+      "default_value": "center",
+      "possible_values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "required": false,
+      "example_usage": "widget.shorten_from = value"
+    },
+    {
+      "name": "size",
+      "type": "ReferenceListProperty",
+      "description": "The size property of the widget.",
+      "default_value": "(<NumericProperty name=width>, <NumericProperty name=height>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size = value"
+    },
+    {
+      "name": "size_hint",
+      "type": "ReferenceListProperty",
+      "description": "The size_hint property of the widget.",
+      "default_value": "(<NumericProperty name=size_hint_x>, <NumericProperty name=size_hint_y>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint = value"
+    },
+    {
+      "name": "size_hint_max",
+      "type": "ReferenceListProperty",
+      "description": "The size_hint_max property of the widget.",
+      "default_value": "(<NumericProperty name=size_hint_max_x>, <NumericProperty name=size_hint_max_y>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_max = value"
+    },
+    {
+      "name": "size_hint_max_x",
+      "type": "NumericProperty",
+      "description": "The size_hint_max_x property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_max_x = 42"
+    },
+    {
+      "name": "size_hint_max_y",
+      "type": "NumericProperty",
+      "description": "The size_hint_max_y property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_max_y = 42"
+    },
+    {
+      "name": "size_hint_min",
+      "type": "ReferenceListProperty",
+      "description": "The size_hint_min property of the widget.",
+      "default_value": "(<NumericProperty name=size_hint_min_x>, <NumericProperty name=size_hint_min_y>)",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_min = value"
+    },
+    {
+      "name": "size_hint_min_x",
+      "type": "NumericProperty",
+      "description": "The size_hint_min_x property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_min_x = 42"
+    },
+    {
+      "name": "size_hint_min_y",
+      "type": "NumericProperty",
+      "description": "The size_hint_min_y property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_min_y = 42"
+    },
+    {
+      "name": "size_hint_x",
+      "type": "NumericProperty",
+      "description": "The size_hint_x property of the widget.",
+      "default_value": 1,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_x = 42"
+    },
+    {
+      "name": "size_hint_y",
+      "type": "NumericProperty",
+      "description": "The size_hint_y property of the widget.",
+      "default_value": 1,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_hint_y = 42"
+    },
+    {
+      "name": "size_variant",
+      "type": "StringProperty",
+      "description": "The size_variant property of the widget.",
+      "default_value": "small",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.size_variant = \"example_value\""
+    },
+    {
+      "name": "split_str",
+      "type": "StringProperty",
+      "description": "The split_str property of the widget.",
+      "default_value": "",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.split_str = \"example_value\""
+    },
+    {
+      "name": "strikethrough",
+      "type": "BooleanProperty",
+      "description": "The strikethrough property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.strikethrough = True"
+    },
+    {
+      "name": "strip",
+      "type": "BooleanProperty",
+      "description": "The strip property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.strip = True"
+    },
+    {
+      "name": "text",
+      "type": "StringProperty",
+      "description": "The text property of the widget.",
+      "default_value": "",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.text = \"example_value\""
+    },
+    {
+      "name": "text_color",
+      "type": "AliasProperty",
+      "description": "The text_color property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.text_color = value"
+    },
+    {
+      "name": "text_language",
+      "type": "StringProperty",
+      "description": "The text_language property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.text_language = \"example_value\""
+    },
+    {
+      "name": "text_size",
+      "type": "ListProperty",
+      "description": "The text_size property of the widget.",
+      "default_value": [
+        null,
+        null
+      ],
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.text_size = [1, 2, 3]"
+    },
+    {
+      "name": "texture",
+      "type": "ObjectProperty",
+      "description": "The texture property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.texture = value"
+    },
+    {
+      "name": "texture_size",
+      "type": "ListProperty",
+      "description": "The texture_size property of the widget.",
+      "default_value": [
+        0,
+        0
+      ],
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.texture_size = [1, 2, 3]"
+    },
+    {
+      "name": "top",
+      "type": "AliasProperty",
+      "description": "The top property of the widget.",
+      "default_value": null,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.top = value"
+    },
+    {
+      "name": "underline",
+      "type": "BooleanProperty",
+      "description": "The underline property of the widget.",
+      "default_value": false,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.underline = True"
+    },
+    {
+      "name": "unicode_errors",
+      "type": "OptionProperty",
+      "description": "The unicode_errors property of the widget.",
+      "default_value": "replace",
+      "possible_values": [
+        "strict",
+        "replace",
+        "ignore"
+      ],
+      "required": false,
+      "example_usage": "widget.unicode_errors = value"
+    },
+    {
+      "name": "valign",
+      "type": "OptionProperty",
+      "description": "The valign property of the widget.",
+      "default_value": "bottom",
+      "possible_values": [
+        "bottom",
+        "middle",
+        "center",
+        "top"
+      ],
+      "required": false,
+      "example_usage": "widget.valign = value"
+    },
+    {
+      "name": "variant",
+      "type": "StringProperty",
+      "description": "The variant property of the widget.",
+      "default_value": "solid",
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.variant = \"example_value\""
+    },
+    {
+      "name": "width",
+      "type": "NumericProperty",
+      "description": "The width property of the widget.",
+      "default_value": 100,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.width = 42"
+    },
+    {
+      "name": "x",
+      "type": "NumericProperty",
+      "description": "The x property of the widget.",
+      "default_value": 0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.x = 42"
+    },
+    {
+      "name": "y",
+      "type": "NumericProperty",
+      "description": "The y property of the widget.",
+      "default_value": 0,
+      "possible_values": [],
+      "required": false,
+      "example_usage": "widget.y = 42"
+    }
+  ],
+  "methods": [
+    {
+      "name": "add_widget",
+      "description": "Add a new widget as a child of this widget.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "index",
+          "type": "Any",
+          "description": "",
+          "default_value": 0,
+          "required": false
+        },
+        {
+          "name": "canvas",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.add_widget()",
+      "exceptions": []
+    },
+    {
+      "name": "apply_class_lang_rules",
+      "description": "Method that is called by kivy to apply the kv rules of this widget's\nclass.",
+      "parameters": [
+        {
+          "name": "root",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        },
+        {
+          "name": "ignored_consts",
+          "type": "Any",
+          "description": "",
+          "default_value": "set()",
+          "required": false
+        },
+        {
+          "name": "rule_children",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.apply_class_lang_rules()",
+      "exceptions": []
+    },
+    {
+      "name": "clear_widgets",
+      "description": "Remove all (or the specified) :attr:`~Widget.children` of this widget.\nIf the 'children' argument is specified, it should be a list (or\nfiltered list) of children of the current widget.",
+      "parameters": [
+        {
+          "name": "children",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.clear_widgets()",
+      "exceptions": []
+    },
+    {
+      "name": "collide_point",
+      "description": "Check if a point (x, y) is inside the widget's axis aligned bounding\nbox.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.collide_point()",
+      "exceptions": []
+    },
+    {
+      "name": "collide_widget",
+      "description": "Check if another widget collides with this widget. This function\nperforms an axis-aligned bounding box intersection test by default.",
+      "parameters": [
+        {
+          "name": "wid",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.collide_widget()",
+      "exceptions": []
+    },
+    {
+      "name": "dec_disabled",
+      "description": "Method dec_disabled.",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "Any",
+          "description": "",
+          "default_value": 1,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.dec_disabled()",
+      "exceptions": []
+    },
+    {
+      "name": "export_as_image",
+      "description": "Return an core :class:`~kivy.core.image.Image` of the actual\nwidget.",
+      "parameters": [
+        {
+          "name": "args",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "kwargs",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.export_as_image()",
+      "exceptions": []
+    },
+    {
+      "name": "export_to_png",
+      "description": "Saves an image of the widget and its children in png format at the\nspecified filename. Works by removing the widget canvas from its\nparent, rendering to an :class:`~kivy.graphics.fbo.Fbo`, and calling\n:meth:`~kivy.graphics.texture.Texture.save`.",
+      "parameters": [
+        {
+          "name": "filename",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "args",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "kwargs",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.export_to_png()",
+      "exceptions": []
+    },
+    {
+      "name": "get_center_x",
+      "description": "Method get_center_x.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_center_x()",
+      "exceptions": []
+    },
+    {
+      "name": "get_center_y",
+      "description": "Method get_center_y.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_center_y()",
+      "exceptions": []
+    },
+    {
+      "name": "get_disabled",
+      "description": "Method get_disabled.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_disabled()",
+      "exceptions": []
+    },
+    {
+      "name": "get_parent_window",
+      "description": "Return the parent window.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_parent_window()",
+      "exceptions": []
+    },
+    {
+      "name": "get_right",
+      "description": "Method get_right.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_right()",
+      "exceptions": []
+    },
+    {
+      "name": "get_root_window",
+      "description": "Return the root window.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_root_window()",
+      "exceptions": []
+    },
+    {
+      "name": "get_top",
+      "description": "Method get_top.",
+      "parameters": [],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_top()",
+      "exceptions": []
+    },
+    {
+      "name": "get_window_matrix",
+      "description": "Calculate the transformation matrix to convert between window and\nwidget coordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": 0,
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": 0,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.get_window_matrix()",
+      "exceptions": []
+    },
+    {
+      "name": "inc_disabled",
+      "description": "Method inc_disabled.",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "Any",
+          "description": "",
+          "default_value": 1,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.inc_disabled()",
+      "exceptions": []
+    },
+    {
+      "name": "on_kv_post",
+      "description": "Method on_kv_post.",
+      "parameters": [
+        {
+          "name": "base_widget",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_kv_post()",
+      "exceptions": []
+    },
+    {
+      "name": "on_motion",
+      "description": "Called when a motion event is received.",
+      "parameters": [
+        {
+          "name": "etype",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "me",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_motion()",
+      "exceptions": []
+    },
+    {
+      "name": "on_opacity",
+      "description": "Method on_opacity.",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_opacity()",
+      "exceptions": []
+    },
+    {
+      "name": "on_ref_press",
+      "description": "Method on_ref_press.",
+      "parameters": [
+        {
+          "name": "ref",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_ref_press()",
+      "exceptions": []
+    },
+    {
+      "name": "on_touch_down",
+      "description": "Receive a touch down event.",
+      "parameters": [
+        {
+          "name": "touch",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_touch_down()",
+      "exceptions": []
+    },
+    {
+      "name": "on_touch_move",
+      "description": "Receive a touch move event. The touch is in parent coordinates.",
+      "parameters": [
+        {
+          "name": "touch",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_touch_move()",
+      "exceptions": []
+    },
+    {
+      "name": "on_touch_up",
+      "description": "Receive a touch up event. The touch is in parent coordinates.",
+      "parameters": [
+        {
+          "name": "touch",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.on_touch_up()",
+      "exceptions": []
+    },
+    {
+      "name": "register_for_motion_event",
+      "description": "Register to receive motion events of `type_id`.",
+      "parameters": [
+        {
+          "name": "type_id",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "widget",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.register_for_motion_event()",
+      "exceptions": []
+    },
+    {
+      "name": "remove_widget",
+      "description": "Remove a widget from the children of this widget.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.remove_widget()",
+      "exceptions": []
+    },
+    {
+      "name": "set_center_x",
+      "description": "Method set_center_x.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.set_center_x()",
+      "exceptions": []
+    },
+    {
+      "name": "set_center_y",
+      "description": "Method set_center_y.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.set_center_y()",
+      "exceptions": []
+    },
+    {
+      "name": "set_disabled",
+      "description": "Method set_disabled.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.set_disabled()",
+      "exceptions": []
+    },
+    {
+      "name": "set_right",
+      "description": "Method set_right.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.set_right()",
+      "exceptions": []
+    },
+    {
+      "name": "set_top",
+      "description": "Method set_top.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.set_top()",
+      "exceptions": []
+    },
+    {
+      "name": "texture_update",
+      "description": "Force texture recreation with the current Label properties.",
+      "parameters": [
+        {
+          "name": "largs",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.texture_update()",
+      "exceptions": []
+    },
+    {
+      "name": "to_local",
+      "description": "Transform parent coordinates to local (current widget) coordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "relative",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.to_local()",
+      "exceptions": []
+    },
+    {
+      "name": "to_parent",
+      "description": "Transform local (current widget) coordinates to parent coordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "relative",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.to_parent()",
+      "exceptions": []
+    },
+    {
+      "name": "to_widget",
+      "description": "Convert the coordinate from window to local (current widget)\ncoordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "relative",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.to_widget()",
+      "exceptions": []
+    },
+    {
+      "name": "to_window",
+      "description": "If ``initial`` is True, the default, it transforms **parent**\ncoordinates to window coordinates. Otherwise, it transforms **local**\n(current widget) coordinates to window coordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "initial",
+          "type": "Any",
+          "description": "",
+          "default_value": true,
+          "required": false
+        },
+        {
+          "name": "relative",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.to_window()",
+      "exceptions": []
+    },
+    {
+      "name": "unregister_event_types",
+      "description": "EventDispatcher.unregister_event_types(self, event_type)",
+      "parameters": [
+        {
+          "name": "event_type",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.unregister_event_types()",
+      "exceptions": []
+    },
+    {
+      "name": "unregister_for_motion_event",
+      "description": "Unregister to receive motion events of `type_id`.",
+      "parameters": [
+        {
+          "name": "type_id",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "widget",
+          "type": "Any",
+          "description": "",
+          "default_value": null,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.unregister_for_motion_event()",
+      "exceptions": []
+    },
+    {
+      "name": "walk",
+      "description": "Iterator that walks the widget tree starting with this widget and\ngoes forward returning widgets in the order in which layouts display\nthem.",
+      "parameters": [
+        {
+          "name": "restrict",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        },
+        {
+          "name": "loopback",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.walk()",
+      "exceptions": []
+    },
+    {
+      "name": "walk_reverse",
+      "description": "Iterator that walks the widget tree backwards starting with the\nwidget before this, and going backwards returning widgets in the\nreverse order in which layouts display them.",
+      "parameters": [
+        {
+          "name": "loopback",
+          "type": "Any",
+          "description": "",
+          "default_value": false,
+          "required": false
+        }
+      ],
+      "return_type": "None",
+      "return_description": "",
+      "example_usage": "widget.walk_reverse()",
+      "exceptions": []
+    }
+  ],
+  "events": [
+    {
+      "name": "on_kv_post",
+      "description": "Event triggered when kv post.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When kv post occurs",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_kv_post triggered\")\n\nwidget.bind(on_kv_post=callback)"
+    },
+    {
+      "name": "on_motion",
+      "description": "Event triggered when motion.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When motion occurs",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_motion triggered\")\n\nwidget.bind(on_motion=callback)"
+    },
+    {
+      "name": "on_opacity",
+      "description": "Event triggered when opacity.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When opacity occurs",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_opacity triggered\")\n\nwidget.bind(on_opacity=callback)"
+    },
+    {
+      "name": "on_ref_press",
+      "description": "Event triggered when ref press.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When ref press occurs",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_ref_press triggered\")\n\nwidget.bind(on_ref_press=callback)"
+    },
+    {
+      "name": "on_touch_down",
+      "description": "Event triggered when touch down.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "touch",
+          "type": "Touch",
+          "description": "Touch event information",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When a touch event begins on the widget",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_touch_down triggered\")\n\nwidget.bind(on_touch_down=callback)"
+    },
+    {
+      "name": "on_touch_move",
+      "description": "Event triggered when touch move.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "touch",
+          "type": "Touch",
+          "description": "Touch event information",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When touch move occurs",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_touch_move triggered\")\n\nwidget.bind(on_touch_move=callback)"
+    },
+    {
+      "name": "on_touch_up",
+      "description": "Event triggered when touch up.",
+      "parameters": [
+        {
+          "name": "widget",
+          "type": "Widget",
+          "description": "The widget instance",
+          "default_value": null,
+          "required": true
+        },
+        {
+          "name": "touch",
+          "type": "Touch",
+          "description": "Touch event information",
+          "default_value": null,
+          "required": true
+        }
+      ],
+      "when_triggered": "When a touch event ends on the widget",
+      "example_usage": "def callback(widget, *args):\n    print(f\"on_touch_up triggered\")\n\nwidget.bind(on_touch_up=callback)"
+    }
+  ],
+  "variants": [
+    "solid",
+    "outline",
+    "ghost",
+    "soft"
+  ],
+  "examples": [
+    {
+      "title": "Basic Usage",
+      "description": "Basic example of creating and using UBadge",
+      "code": "from kivyui.widgets import UBadge\n\n# Create widget instance\nwidget = UBadge()\n\n# Set properties\nwidget.anchors = {}\nwidget.badge_height = 24",
+      "category": "basic",
+      "dependencies": []
+    }
+  ],
+  "limitations": [],
+  "best_practices": [],
+  "file_path": "/home/gnoboa/projects/pythonPro/uilib/kivyui/kivyui/widgets/ubadge.py"
+}

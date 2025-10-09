@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "total_files_scanned": 14,
+    "successful_analyses": 13,
+    "errors": 0,
+    "files_with_no_widgets": 1,
+    "success_rate": "92.9%"
+  },
+  "detailed_results": {
+    "datepicker.py": {
+      "status": "no_widget_found",
+      "error": "No main widget class found in file"
+    },
+    "ualert.py": {
+      "status": "success",
+      "widget_name": "UAlert",
+      "properties_count": 44,
+      "methods_count": 41,
+      "events_count": 6
+    },
+    "ubadge.py": {
+      "status": "success",
+      "widget_name": "UBadge",
+      "properties_count": 76,
+      "methods_count": 40,
+      "events_count": 7
+    },
+    "ubutton.py": {
+      "status": "success",
+      "widget_name": "UButton",
+      "properties_count": 50,
+      "methods_count": 47,
+      "events_count": 11
+    },
+    "ucard.py": {
+      "status": "success",
+      "widget_name": "UCard",
+      "properties_count": 42,
+      "methods_count": 40,
+      "events_count": 6
+    },
+    "ucheckbox.py": {
+      "status": "success",
+      "widget_name": "UCheckbox",
+      "properties_count": 52,
+      "methods_count": 47,
+      "events_count": 11
+    },
+    "udatatable.py": {
+      "status": "success",
+      "widget_name": "UDataTable",
+      "properties_count": 40,
+      "methods_count": 48,
+      "events_count": 8
+    },
+    "udropdown.py": {
+      "status": "success",
+      "widget_name": "UBoxLayout",
+      "properties_count": 34,
+      "methods_count": 40,
+      "events_count": 6
+    },
+    "umodal.py": {
+      "status": "success",
+      "widget_name": "UModal",
+      "properties_count": 40,
+      "methods_count": 49,
+      "events_count": 11
+    },
+    "uselect.py": {
+      "status": "success",
+      "widget_name": "USelect",
+      "properties_count": 59,
+      "methods_count": 52,
+      "events_count": 11
+    },
+    "uslider.py": {
+      "status": "success",
+      "widget_name": "USlider",
+      "properties_count": 53,
+      "methods_count": 49,
+      "events_count": 11
+    },
+    "utabs.py": {
+      "status": "success",
+      "widget_name": "UTab",
+      "properties_count": 55,
+      "methods_count": 47,
+      "events_count": 11
+    },
+    "utextinput.py": {
+      "status": "success",
+      "widget_name": "UTextInput",
+      "properties_count": 40,
+      "methods_count": 40,
+      "events_count": 6
+    },
+    "utoggle.py": {
+      "status": "success",
+      "widget_name": "UToggle",
+      "properties_count": 49,
+      "methods_count": 47,
+      "events_count": 11
+    }
+  },
+  "errors": []
+}
