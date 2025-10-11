@@ -1,0 +1,6 @@
+# Ignore downloaded font files (users must download them)
+lucide.ttf
+lucide.json
+
+# Keep the generated mapping
+!lucide_mapping.json

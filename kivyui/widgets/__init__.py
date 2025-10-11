@@ -14,7 +14,9 @@ from kivyui.widgets.ucard import (
 from kivyui.widgets.umodal import (
     UModal,
     UModalHeader,
+    UModalHeaderTop,
     UModalTitle,
+    UModalDescription,
     UModalBody,
     UModalFooter,
     UModalContent,

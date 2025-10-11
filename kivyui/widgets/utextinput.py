@@ -1,17 +1,20 @@
 from kivy.lang import Builder
 from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.textinput import TextInput as KivyTextInput
+from kivy.uix.behaviors import ButtonBehavior
 from kivy.properties import (
     AliasProperty,
     StringProperty,
     ListProperty,
     BooleanProperty,
     NumericProperty,
+    OptionProperty,
     ObjectProperty,
 )
 from kivy.metrics import dp
+from kivy.clock import Clock
 from kivyui.data.colors import colors
 from kivyui.behaviors import HoverBehavior
+from kivyui.icons import Icon
 
 KV = """
 #:import rgba kivy.utils.rgba
@@ -56,9 +59,9 @@ KV = """
             pos: self.pos
             radius: [root.radius_value]
         Color:
-            rgba: root.border_color
+            rgba: root.border_color if root.show_border else (0, 0, 0, 0)
         Line:
-            rounded_rectangle: (self.x, self.y, self.width, self.height, root.radius_value, root.radius_value, root.radius_value, root.radius_value, 100)
+            rounded_rectangle: (self.x, self.y, self.width, self.height, root.radius_value, root.radius_value, root.radius_value, root.radius_value, 100) if root.show_border else (0, 0, 0, 0, 0)
             width: root.border_width
 
     BoxLayout:
@@ -66,17 +69,12 @@ KV = """
         padding: root.padding_value
         spacing: dp(8)
 
-        # Leading icon
-        Widget:
+        # Leading icon container
+        BoxLayout:
+            id: leading_container
             size_hint_x: None
-            width: dp(20) if root.leading_icon else 0
-            canvas:
-                Color:
-                    rgba: root.icon_color if root.leading_icon else [0,0,0,0]
-                Rectangle:
-                    pos: self.center_x - dp(10), self.center_y - dp(10)
-                    size: dp(40), dp(40)
-                    source: root._leading_icon
+            width: self.minimum_width
+            spacing: dp(4)
 
         # TextInput
         TextInput:
@@ -92,20 +90,16 @@ KV = """
             disabled: root.disabled
             password: root.password
             font_size: root.font_size
-            on_text: root.text = self.text
+            on_text: root._on_text_change(self.text)
             on_focus: root._on_focus(self.focus)
+            on_text_validate: root.dispatch('on_text_validate')
 
-        # Trailing icon or clear button
-        Widget:
+        # Trailing icons container (loading, clear, trailing)
+        BoxLayout:
+            id: trailing_container
             size_hint_x: None
-            width: dp(20) if (root.trailing_icon or (root.clearable and root.text)) else 0
-            canvas:
-                Color:
-                    rgba: root.icon_color if (root.trailing_icon or (root.clearable and root.text)) else [0,0,0,0]
-                Rectangle:
-                    pos: self.center_x - dp(10), self.center_y - dp(10)
-                    size: dp(40), dp(40)
-                    source: root._trailing_icon if root.trailing_icon else root._clear_icon
+            width: self.minimum_width
+            spacing: dp(4)
 """
 
 
@@ -141,28 +135,33 @@ class UTextInput(HoverBehavior, BoxLayout):
     - text: Texte de l'input
     - hint_text: Placeholder
     - color: Thème de couleur
-    - variant: Style (outline, none)
+    - variant: Style (outline, soft, ghost, none)
     - size_variant: Taille (xs, sm, md, lg, xl)
     - disabled: Désactivé
     - error: État d'erreur
+    - loading: État de chargement
     - leading_icon: Icône à gauche
     - trailing_icon: Icône à droite
     - clearable: Bouton X pour effacer
     - multiline: Multiligne
     - password: Mode mot de passe
+    - required: Champ requis
+    - max_length: Longueur maximale
+    - show_counter: Afficher le compteur
     """
 
     # Propriétés principales
     text = StringProperty("")
     hint_text = StringProperty("")
     color = StringProperty("blue")
-    variant = StringProperty("outline")  # 'outline', 'none'
+    variant = OptionProperty("outline", options=["outline", "soft", "ghost", "none"])
     size_variant = StringProperty("md")  # 'xs', 'sm', 'md', 'lg', 'xl'
 
     # États
     disabled = BooleanProperty(False)
     error = BooleanProperty(False)
     focused = BooleanProperty(False)
+    loading = BooleanProperty(False)
 
     # Icônes
     leading_icon = StringProperty("")
@@ -173,11 +172,22 @@ class UTextInput(HoverBehavior, BoxLayout):
     multiline = BooleanProperty(False)
     password = BooleanProperty(False)
 
+    # Validation
+    required = BooleanProperty(False)
+    max_length = NumericProperty(0)  # 0 = pas de limite
+    min_length = NumericProperty(0)
+    pattern = StringProperty("")  # Regex pattern
+    error_message = StringProperty("")
+
+    # Compteur
+    show_counter = BooleanProperty(False)
+
     # Dimensions
     input_height = NumericProperty(dp(40))
     radius_value = NumericProperty(dp(8))
     border_width = NumericProperty(1)
     font_size = NumericProperty(dp(14))
+    show_border = BooleanProperty(True)
 
     # Couleurs
     background_color = ListProperty([0, 0, 0, 0])
@@ -186,6 +196,10 @@ class UTextInput(HoverBehavior, BoxLayout):
     hint_text_color = ListProperty([0.6, 0.6, 0.6, 1])
     cursor_color = ListProperty([1, 1, 1, 1])
     icon_color = ListProperty([0.6, 0.6, 0.6, 1])
+
+    # Callbacks pour icônes cliquables
+    on_leading_icon_press = ObjectProperty(None)
+    on_trailing_icon_press = ObjectProperty(None)
 
     # Événements
     __events__ = ("on_text_validate",)
@@ -201,29 +215,123 @@ class UTextInput(HoverBehavior, BoxLayout):
         self.bind(disabled=self._update_colors)
         self.bind(focused=self._update_colors)
         self.bind(hovered=self._update_colors)
+        self.bind(loading=self._update_colors)
+        self.bind(text=self._on_text_update)
 
         # Initialisation
         self._update_sizes()
         self._update_colors()
+        Clock.schedule_once(self._setup_icons, 0)
 
-    def _get_leading_icon(self):
+    def _setup_icons(self, dt):
+        """Setup leading and trailing icons"""
+        leading_container = self.ids.leading_container
+        trailing_container = self.ids.trailing_container
+
+        leading_container.clear_widgets()
+        trailing_container.clear_widgets()
+
+        # Leading icon
         if self.leading_icon:
-            return f"kivyui/data/icons/{self.leading_icon}"
-        return ""
+            from kivy.uix.anchorlayout import AnchorLayout
 
-    _leading_icon = AliasProperty(_get_leading_icon, None, bind=["leading_icon"])
+            # Wrap icon in AnchorLayout for centering
+            anchor = AnchorLayout(
+                size_hint=(None, None),
+                size=(
+                    18,
+                    self.input_height - dp(16),
+                ),  # Match input height minus padding
+                anchor_x="center",
+                anchor_y="center",
+            )
 
-    def _get_trailing_icon(self):
-        if self.trailing_icon:
-            return f"kivyui/data/icons/{self.trailing_icon}"
-        return ""
+            leading_icon_widget = Icon(
+                self.leading_icon, size=18, color=self.icon_color
+            )
 
-    _trailing_icon = AliasProperty(_get_trailing_icon, None, bind=["trailing_icon"])
+            if self.on_leading_icon_press:
+                # Wrap in button behavior
+                class IconButton(ButtonBehavior, BoxLayout):
+                    pass
 
-    def _get_clear_icon(self):
-        return "kivyui/data/icons/material-symbols--close-rounded.png"
+                btn_container = IconButton()
+                btn_container.size_hint = (None, None)
+                btn_container.size = (18, 18)
+                btn_container.bind(on_release=lambda x: self.on_leading_icon_press())
+                btn_container.add_widget(leading_icon_widget)
+                anchor.add_widget(btn_container)
+            else:
+                anchor.add_widget(leading_icon_widget)
 
-    _clear_icon = AliasProperty(_get_clear_icon, None)
+            leading_container.add_widget(anchor)
+
+        # Trailing icons (loading, clear, trailing)
+        from kivy.uix.anchorlayout import AnchorLayout
+
+        if self.loading:
+            # Loading spinner
+            anchor = AnchorLayout(
+                size_hint=(None, None),
+                size=(18, self.input_height - dp(16)),
+                anchor_x="center",
+                anchor_y="center",
+            )
+            loading_icon = Icon("loader-2", size=18, color=self.icon_color)
+            anchor.add_widget(loading_icon)
+            trailing_container.add_widget(anchor)
+        else:
+            # Clear button
+            if self.clearable and self.text:
+                anchor = AnchorLayout(
+                    size_hint=(None, None),
+                    size=(18, self.input_height - dp(16)),
+                    anchor_x="center",
+                    anchor_y="center",
+                )
+
+                class ClearButton(ButtonBehavior, BoxLayout):
+                    pass
+
+                clear_btn_container = ClearButton()
+                clear_btn_container.size_hint = (None, None)
+                clear_btn_container.size = (16, 16)
+                clear_icon = Icon("x", size=16, color=self.icon_color)
+                clear_btn_container.add_widget(clear_icon)
+                clear_btn_container.bind(on_release=lambda x: self.clear())
+                anchor.add_widget(clear_btn_container)
+                trailing_container.add_widget(anchor)
+
+            # Trailing icon
+            if self.trailing_icon:
+                anchor = AnchorLayout(
+                    size_hint=(None, None),
+                    size=(18, self.input_height - dp(16)),
+                    anchor_x="center",
+                    anchor_y="center",
+                )
+
+                trailing_icon_widget = Icon(
+                    self.trailing_icon, size=18, color=self.icon_color
+                )
+
+                if self.on_trailing_icon_press:
+
+                    class TrailingButton(ButtonBehavior, BoxLayout):
+                        pass
+
+                    btn_container = TrailingButton()
+                    btn_container.size_hint = (None, None)
+                    btn_container.size = (18, 18)
+                    btn_container.bind(
+                        on_release=lambda x: self.on_trailing_icon_press()
+                    )
+                    btn_container.add_widget(trailing_icon_widget)
+                    anchor.add_widget(btn_container)
+                else:
+                    anchor.add_widget(trailing_icon_widget)
+
+                trailing_container.add_widget(anchor)
 
     def _get_padding_value(self):
         padding_map = {
@@ -253,52 +361,142 @@ class UTextInput(HoverBehavior, BoxLayout):
         self.radius_value = sizes["radius"]
 
     def _update_colors(self, *args):
-        """Met à jour les couleurs selon l'état"""
+        """Met à jour les couleurs selon l'état et le variant"""
         color_data = colors.get(self.color, colors["blue"])
+        base_color = color_data.get("fill", [0.3, 0.6, 1, 1])
 
-        if self.disabled:
-            # État désactivé
-            self.background_color = [0.1, 0.1, 0.1, 0.5]
-            self.border_color = [0.3, 0.3, 0.3, 1]
+        if self.disabled or self.loading:
+            # État désactivé ou loading
+            self.background_color = (
+                [0.05, 0.05, 0.05, 1] if self.variant != "none" else [0, 0, 0, 0]
+            )
+            self.border_color = [0.2, 0.2, 0.2, 1]
             self.text_color = [0.5, 0.5, 0.5, 1]
             self.hint_text_color = [0.4, 0.4, 0.4, 1]
             self.icon_color = [0.4, 0.4, 0.4, 1]
+            self.border_width = 1
+            self.show_border = self.variant == "outline"
         elif self.error:
             # État erreur
-            self.background_color = [0.05, 0.05, 0.05, 1]
+            if self.variant == "outline":
+                self.background_color = [0, 0, 0, 0]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [0.94, 0.27, 0.27, 0.1]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0, 0, 0, 0]
+                self.show_border = False
+
             self.border_color = [0.94, 0.27, 0.27, 1]  # Rouge
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
             self.icon_color = [0.94, 0.27, 0.27, 1]
+            self.border_width = 2 if self.focused else 1
         elif self.focused:
-            # État focus
-            self.background_color = [0.05, 0.05, 0.05, 1]
-            self.border_color = color_data.get("fill", [0.3, 0.6, 1, 1])
+            # État focus selon variant
+            if self.variant == "outline":
+                self.background_color = [0, 0, 0, 0]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [
+                    base_color[0],
+                    base_color[1],
+                    base_color[2],
+                    0.15,
+                ]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0.1, 0.1, 0.1, 1]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0, 0, 0, 0]
+                self.show_border = False
+
+            self.border_color = base_color
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
-            self.icon_color = color_data.get("fill", [0.3, 0.6, 1, 1])
+            self.icon_color = base_color
             self.border_width = 2
         elif self.hovered:
-            # État hover
-            self.background_color = [0.05, 0.05, 0.05, 1]
-            self.border_color = [0.6, 0.6, 0.6, 1]
+            # État hover selon variant
+            if self.variant == "outline":
+                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.border_color = [0.6, 0.6, 0.6, 1]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [
+                    base_color[0],
+                    base_color[1],
+                    base_color[2],
+                    0.12,
+                ]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0.08, 0.08, 0.08, 1]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
             self.icon_color = [0.7, 0.7, 0.7, 1]
             self.border_width = 1
         else:
-            # État normal
+            # État normal selon variant
             if self.variant == "outline":
                 self.background_color = [0, 0, 0, 0]
-                self.border_color = [0.5, 0.5, 0.5, 1]
-            else:  # none
-                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.border_color = [0.3, 0.3, 0.3, 1]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [
+                    base_color[0],
+                    base_color[1],
+                    base_color[2],
+                    0.1,
+                ]
                 self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
 
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
             self.icon_color = [0.6, 0.6, 0.6, 1]
             self.border_width = 1
+
+    def _on_text_change(self, text):
+        """Handle text change from TextInput widget"""
+        self.text = text
+
+        # Apply max_length if set
+        if self.max_length > 0 and len(text) > self.max_length:
+            self.text = text[: self.max_length]
+            if hasattr(self, "ids") and "ti" in self.ids:
+                self.ids.ti.text = self.text
+
+        # Refresh icons (for clear button)
+        Clock.schedule_once(self._setup_icons, 0)
+
+    def _on_text_update(self, *args):
+        """Called when text property changes"""
+        # Sync with TextInput widget
+        if hasattr(self, "ids") and "ti" in self.ids:
+            if self.ids.ti.text != self.text:
+                self.ids.ti.text = self.text
 
     def _on_focus(self, focused):
         """Gère le changement de focus"""
@@ -309,6 +507,47 @@ class UTextInput(HoverBehavior, BoxLayout):
         self.text = ""
         if hasattr(self, "ids") and "ti" in self.ids:
             self.ids.ti.text = ""
+        Clock.schedule_once(self._setup_icons, 0)
+
+    def validate(self):
+        """Validate the input"""
+        # Required check
+        if self.required and not self.text:
+            self.error_message = "Ce champ est requis"
+            self.error = True
+            return False
+
+        # Min length check
+        if self.min_length > 0 and len(self.text) < self.min_length:
+            self.error_message = f"Minimum {self.min_length} caractères requis"
+            self.error = True
+            return False
+
+        # Max length check
+        if self.max_length > 0 and len(self.text) > self.max_length:
+            self.error_message = f"Maximum {self.max_length} caractères autorisés"
+            self.error = True
+            return False
+
+        # Pattern check
+        if self.pattern and self.text:
+            import re
+
+            if not re.match(self.pattern, self.text):
+                self.error_message = "Format invalide"
+                self.error = True
+                return False
+
+        # Valid
+        self.error_message = ""
+        self.error = False
+        return True
+
+    def get_character_count(self):
+        """Get character count string"""
+        if self.max_length > 0:
+            return f"{len(self.text)}/{self.max_length}"
+        return str(len(self.text))
 
     # Événement
     def on_text_validate(self):
@@ -316,9 +555,7 @@ class UTextInput(HoverBehavior, BoxLayout):
         pass
 
 
-def create_input_with_label(
-    label_text="", error_message="", hint_message="", **input_kwargs
-):
+def create_input_with_label(label_text="", hint_message="", **input_kwargs):
     """Fonction utilitaire pour créer un input avec label et messages"""
     from kivy.uix.label import Label
 
@@ -340,26 +577,53 @@ def create_input_with_label(
     text_input = UTextInput(**input_kwargs)
     container.add_widget(text_input)
 
-    # Message d'erreur
-    error_label = Label(
-        text=error_message,
-        size_hint_y=None,
-        height=dp(16) if error_message else 0,
-        font_size=dp(12),
-        color=(0.94, 0.27, 0.27, 1),
-    )
-    container.add_widget(error_label)
+    # Bottom row (error/hint + counter)
+    bottom_row = BoxLayout(size_hint_y=None, height=dp(16), spacing=dp(8))
 
-    # Message d'aide
-    if hint_message and not error_message:
-        hint_label = Label(
-            text=hint_message,
-            size_hint_y=None,
-            height=dp(16),
+    # Message d'erreur ou d'aide
+    message_label = Label(
+        text=hint_message,
+        size_hint_y=None,
+        height=dp(16),
+        font_size=dp(12),
+        color=(0.58, 0.64, 0.72, 1),
+        halign="left",
+        valign="middle",
+    )
+    message_label.bind(size=message_label.setter("text_size"))
+
+    # Bind error message
+    def update_message(instance, value):
+        if value:
+            message_label.text = value
+            message_label.color = (0.94, 0.27, 0.27, 1)
+        else:
+            message_label.text = hint_message
+            message_label.color = (0.58, 0.64, 0.72, 1)
+
+    text_input.bind(error_message=update_message)
+    bottom_row.add_widget(message_label)
+
+    # Counter
+    if input_kwargs.get("show_counter", False) or input_kwargs.get("max_length", 0) > 0:
+        counter_label = Label(
+            text=text_input.get_character_count(),
+            size_hint=(None, None),
+            size=(dp(60), dp(16)),
             font_size=dp(12),
             color=(0.58, 0.64, 0.72, 1),
+            halign="right",
+            valign="middle",
         )
-        container.add_widget(hint_label)
+        counter_label.bind(size=counter_label.setter("text_size"))
+
+        def update_counter(*args):
+            counter_label.text = text_input.get_character_count()
+
+        text_input.bind(text=update_counter)
+        bottom_row.add_widget(counter_label)
+
+    container.add_widget(bottom_row)
 
     return container, text_input
 

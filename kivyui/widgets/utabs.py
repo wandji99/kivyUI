@@ -74,9 +74,10 @@ KV = """
             size: root.indicator_width, root.indicator_height
             pos: root.indicator_x, self.y
     
-    # Icon (emoji/unicode)
+    # Icon (Lucide or emoji/unicode)
     Label:
-        text: root.icon
+        text: root._icon_char
+        font_name: root._icon_font_name
         color: root.icon_color
         font_size: '18sp'
         size_hint_x: None
@@ -178,7 +179,7 @@ class UTabsScrollableHeader(ScrollView):
 class UTab(HoverBehavior, ButtonBehavior, BoxLayout):
     """Un tab individuel dans la barre de tabs"""
     text = StringProperty('')
-    icon = StringProperty('')  # Unicode emoji or character
+    icon = StringProperty('')  # Lucide icon name, emoji, or unicode character
     badge_text = StringProperty('')
     badge_color = StringProperty('red')
     active = BooleanProperty(False)
@@ -186,6 +187,38 @@ class UTab(HoverBehavior, ButtonBehavior, BoxLayout):
     closable = BooleanProperty(False)
     tab_id = StringProperty('')
     tabs_widget = ObjectProperty(None)
+    
+    def _get_icon_char(self):
+        """Get the icon character (Lucide or emoji)"""
+        if not self.icon:
+            return ''
+        
+        # Check if it's a Lucide icon name (lowercase with hyphens)
+        if self.icon and '-' in self.icon and self.icon.islower():
+            try:
+                from kivyui.icons import icon
+                return icon(self.icon)
+            except:
+                return self.icon  # Fallback to original
+        
+        # Otherwise, it's an emoji or unicode character
+        return self.icon
+    
+    _icon_char = AliasProperty(_get_icon_char, None, bind=['icon'])
+    
+    def _get_icon_font(self):
+        """Get the font name for the icon"""
+        if not self.icon:
+            return 'Roboto'
+        
+        # If it's a Lucide icon name, use LucideIcons font
+        if self.icon and '-' in self.icon and self.icon.islower():
+            return 'LucideIcons'
+        
+        # Otherwise, use default font for emoji
+        return 'Roboto'
+    
+    _icon_font_name = AliasProperty(_get_icon_font, None, bind=['icon'])
     
     # Propriétés de style
     font_size = NumericProperty(14)
