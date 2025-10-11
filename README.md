@@ -4,11 +4,12 @@ Une bibliothèque complète de widgets modernes pour Kivy, inspirée de NuxtUI.
 
 ## ✨ Fonctionnalités
 
-- 🎯 **14+ widgets modernes** : Boutons, cartes, modals, toggles, badges, alertes, etc.
+- 🎯 **17+ widgets modernes** : Boutons, cartes, modals, toggles, badges, alertes, tableaux, etc.
 - 🎨 **18 thèmes de couleurs** : Palette complète avec variants
 - 🔄 **Animations fluides** : Transitions et effets hover
 - 📱 **Design responsive** : Adapté à différentes tailles d'écran
 - 🛠️ **API simple** : Facile à utiliser et à personnaliser
+- � **\*Tableaux avancés** : Tri automatique, pagination, loading state
 - 📚 **Documentation complète** : Exemples et guides détaillés
 
 ## 🚀 Installation
@@ -69,7 +70,7 @@ La démo présente tous les widgets avec leurs variants, couleurs et fonctionnal
 
 ### Affichage de données
 
-- **UDataTable** - Tableaux de données interactifs
+- **UDataTable** - Tableaux de données interactifs avec tri, pagination et loading
 - **DatePicker** - Sélecteur de dates
 
 ### Navigation
@@ -78,9 +79,11 @@ La démo présente tous les widgets avec leurs variants, couleurs et fonctionnal
 
 ## 💻 Usage rapide
 
+### Exemple 1 : Bouton et carte
+
 ```python
 from kivy.app import App
-from kivyui.widgets import UButton, UCard, UAlert
+from kivyui.widgets import UButton, UCard
 
 class MyApp(App):
     def build(self):
@@ -102,6 +105,34 @@ class MyApp(App):
         print('Bouton cliqué!')
 
 MyApp().run()
+```
+
+### Exemple 2 : Tableau de données
+
+```python
+from kivyui.widgets import UDataTable
+
+# Configuration
+columns = [
+    {'key': 'id', 'title': 'ID', 'width': 60, 'align': 'center'},
+    {'key': 'name', 'title': 'Nom', 'width': 150},
+    {'key': 'email', 'title': 'Email', 'width': 200}
+]
+
+data = [
+    {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+    {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+]
+
+# Créer le tableau avec pagination
+table = UDataTable(
+    columns=columns,
+    data=data,
+    selectable=True,
+    sortable=True,
+    paginated=True,
+    rows_per_page=10
+)
 ```
 
 ## 🎨 Système de couleurs

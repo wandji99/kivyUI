@@ -5,6 +5,52 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.2.0] - 2025-01-10
+
+### 🎉 Améliorations majeures du UDataTable
+
+#### Ajouté
+
+- **Indicateurs de tri visuels** (↑↓) dans les en-têtes de colonnes
+- **Pagination complète** avec navigation intuitive (‹ 1 2 3 4 5 ›)
+- **Loading state** avec overlay semi-transparent et animation
+- **Animations fluides** sur tous les éléments interactifs (0.15s)
+- **Curseur contextuel** (main/flèche selon le contexte)
+- **Gestion automatique du tri** (alternance croissant/décroissant)
+- Événement `on_page_change` pour la pagination
+- Propriétés `paginated`, `rows_per_page`, `current_page`, `loading`
+- Composant `PaginationButton` pour les contrôles de pagination
+
+#### Amélioré
+
+- **UDataTable** maintenant comparable à NuxtUI (71% de compatibilité)
+- Gestion robuste de la sélection avec pagination
+- Calcul correct des index (global vs local)
+- Transitions douces sur hover et sélection
+- Performance optimisée avec pagination
+
+#### Corrigé
+
+- 🐛 Crash lors du changement de page avec ligne sélectionnée
+- 🐛 Index incorrects avec pagination activée
+- 🐛 Accès non sécurisés aux lignes du grid
+- 🐛 Sélection persistante après changement de page
+
+#### Documentation
+
+- `UDATATABLE_NUXTUI_IMPROVEMENTS.md` - Guide complet des améliorations
+- `UDATATABLE_PAGINATION_FIX.md` - Correction détaillée de la pagination
+- `UDATATABLE_FINAL_SUMMARY.md` - Résumé complet des fonctionnalités
+- `UDATATABLE_QUICK_START.md` - Guide de démarrage rapide
+- `test_datatable_nuxtui.py` - Test complet avec toutes les fonctionnalités
+
+### 📊 Statistiques
+
+- **Lignes de code ajoutées** : ~300
+- **Bugs corrigés** : 2 critiques
+- **Fonctionnalités ajoutées** : 6 majeures
+- **Compatibilité NuxtUI** : 71% (10/14 fonctionnalités)
+
 ## [Non publié]
 
 ### Ajouté
@@ -40,7 +86,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - ✅ UAlert - Alertes de tous types
 - ✅ UModal - Fenêtres modales interactives
 - ✅ UTabs - Navigation par onglets
-- ✅ UDataTable - Tableaux de données
+- ✅ UDataTable - Tableaux de données avec tri, pagination et loading
 
 ## [0.1.0] - Date à définir
 

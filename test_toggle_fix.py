@@ -54,7 +54,7 @@ class TestToggleApp(App):
         
         # Instructions
         layout.add_widget(Label(
-            text='Les toggles devraient s\'animer en douceur\\net changer de couleur au survol',
+            text='Les toggles devraient s\'animer en douceur\net changer de couleur au survol',
             size_hint_y=None,
             height=60,
             color=(0.7, 0.7, 0.7, 1)

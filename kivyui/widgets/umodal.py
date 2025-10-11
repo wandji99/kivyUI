@@ -2,9 +2,12 @@ from kivy.lang import Builder
 from kivy.uix.modalview import ModalView
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
-from kivy.properties import StringProperty, ListProperty, BooleanProperty, AliasProperty, NumericProperty
-from kivy.graphics import Color, RoundedRectangle
-from kivyui.data.colors import colors
+from kivy.properties import (
+    StringProperty,
+    BooleanProperty,
+    AliasProperty,
+    NumericProperty,
+)
 
 KV = """
 <UModal>:
@@ -12,7 +15,7 @@ KV = """
     size: root.modal_width, root.modal_height
     auto_dismiss: root.auto_dismiss
     background_color: 0, 0, 0, 0
-    
+
 <UModalContent>:
     orientation: 'vertical'
     spacing: 0
@@ -62,17 +65,18 @@ class UModalCloseButton(BoxLayout):
         self.modal = modal
         # Import local pour éviter les imports circulaires
         from kivyui.widgets.ubutton import UButton
+
         self.close_btn = UButton(
             size_hint_x=None,
             width=32,
-            color='stone',
-            variant='ghost',
-            text='×',
-            font_size='24sp'
+            color="stone",
+            variant="ghost",
+            text="×",
+            font_size="24sp",
         )
         self.close_btn.bind(on_release=self._close_modal)
         self.add_widget(self.close_btn)
-    
+
     def _close_modal(self, *args):
         if self.modal:
             self.modal.dismiss()
@@ -93,66 +97,66 @@ class UModalFooter(BoxLayout):
 
 
 class UModalContent(BoxLayout):
-    color = StringProperty('stone')
+    color = StringProperty("stone")
     radius = NumericProperty(12)
-    
+
     def _get_radius_value(self):
         return self.radius
-    
-    radius_value = AliasProperty(_get_radius_value, None, bind=['radius'])
-    
+
+    radius_value = AliasProperty(_get_radius_value, None, bind=["radius"])
+
     def _get_background_color(self):
         return [0.1, 0.1, 0.1, 1]  # Dark background
-    
-    background_color = AliasProperty(_get_background_color, None, bind=['color'])
+
+    background_color = AliasProperty(_get_background_color, None, bind=["color"])
 
 
 class UModal(ModalView):
-    color = StringProperty('stone')
+    color = StringProperty("stone")
     modal_width = NumericProperty(400)
     modal_height = NumericProperty(300)
-    title = StringProperty('')
+    title = StringProperty("")
     closable = BooleanProperty(True)
-    
+
     def __init__(self, **kwargs):
         # Configurer l'overlay avant l'initialisation
-        if 'overlay_color' not in kwargs:
-            kwargs['overlay_color'] = [0, 0, 0, 0.5]
-        
+        if "overlay_color" not in kwargs:
+            kwargs["overlay_color"] = [0, 0, 0, 0.5]
+
         super().__init__(**kwargs)
         self.content_widget = UModalContent()
         self.add_widget(self.content_widget)
-        
+
         # Header
         self.header = UModalHeader(modal=self)
         if self.title:
             self.title_label = UModalTitle(text=self.title)
             self.header.add_widget(self.title_label)
-        
+
         if self.closable:
             self.close_button = UModalCloseButton(modal=self)
             self.header.add_widget(self.close_button)
-        
+
         self.content_widget.add_widget(self.header)
-        
+
         # Body
         self.body = UModalBody()
         self.content_widget.add_widget(self.body)
-        
+
         # Footer
         self.footer = UModalFooter()
         self.content_widget.add_widget(self.footer)
-        
+
         self.bind(title=self._update_title)
-    
+
     def _update_title(self, *args):
-        if hasattr(self, 'title_label'):
+        if hasattr(self, "title_label"):
             self.title_label.text = self.title
-    
+
     def add_content(self, widget):
         """Ajouter du contenu au corps du modal"""
         self.body.add_widget(widget)
-    
+
     def add_footer_button(self, button):
         """Ajouter un bouton au pied du modal"""
         self.footer.add_widget(button)
