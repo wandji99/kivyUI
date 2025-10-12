@@ -238,7 +238,7 @@ class TestDrawerApp(App):
         drawer = UDrawer(
             title="Formulaire",
             description="Remplissez le formulaire",
-            icon="edit",
+            icon="pen",
         )
 
         # Contenu

@@ -115,7 +115,7 @@ class QuickDrawerApp(App):
         drawer = UDrawer(
             title="Formulaire",
             description="Actions",
-            icon="edit",
+            icon="pen",
         )
         drawer.add_content(Label(text="Contenu du formulaire"))
 

@@ -66,7 +66,7 @@ class TestAllWidgetsIconsApp(App):
         buttons = BoxLayout(spacing=dp(10), size_hint_y=None, height=dp(50))
         
         buttons.add_widget(UButton(text='Save', icon='save', color='green'))
-        buttons.add_widget(UButton(text='Edit', icon='edit', color='blue'))
+        buttons.add_widget(UButton(text='Edit', icon='pen', color='blue'))
         buttons.add_widget(UButton(text='Delete', icon='trash', color='red'))
         buttons.add_widget(UButton(text='Download', icon='download', color='purple'))
         
