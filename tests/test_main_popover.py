@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
 from kivy.metrics import dp
 
@@ -18,6 +19,8 @@ from kivyui.widgets import UButton, UPopover
 class MainPopoverTestApp(App):
     def build(self):
         root = BoxLayout(orientation="vertical", padding=dp(30), spacing=dp(20))
+        root1 = FloatLayout()
+        # root.add_widget(root1)
 
         title = Label(
             text="Test Main.py Popover Issue",
@@ -96,7 +99,9 @@ class MainPopoverTestApp(App):
                     except Exception as e:
                         print(f"  ✗ Error calling open(): {e}")
                         import traceback
+
                         traceback.print_exc()
+
                 return callback
 
             btn.bind(on_release=make_callback(popover, mode))
