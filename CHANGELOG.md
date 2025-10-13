@@ -5,6 +5,185 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.3.4] - 2024-10-13
+
+### 🎨 UDataTable V3 - Thème clair et sobre avec bords arrondis
+
+#### Ajouté
+
+- **Bords arrondis** : Radius de 12dp sur le tableau principal
+- **Design moderne** : Coins arrondis sur tous les composants (8dp pour boutons, 4dp pour checkboxes)
+- **Ombre légère** : Effet d'élévation subtil sur le tableau
+
+#### Modifié - Palette de couleurs
+
+- **Fond principal** : Blanc pur (#ffffff) au lieu de bleu foncé
+- **Lignes** : Blanc avec hover gris très clair
+- **Header** : Gris clair (#f5f7fa) au lieu de bleu foncé
+- **Texte** : Gris foncé (#333340) au lieu de blanc
+- **Sélection** : Bleu très clair (#edf2fc) au lieu de bleu vif
+- **Bordures** : Gris subtil (#e1e4eb) entre les lignes
+- **Checkboxes** : Bleu moderne (#4d99f2) avec fond blanc
+- **Boutons pagination** : Blanc avec texte gris, bleu quand actif
+- **Boutons action** : Transparent avec icônes grises, fond gris clair au hover
+
+#### Amélioré
+
+- **Lisibilité** : Meilleur contraste texte/fond
+- **Espacements** : Padding augmenté (16dp horizontal, 12dp vertical)
+- **Hauteur lignes** : 48dp au lieu de 44dp pour plus d'aération
+- **Professionnalisme** : Design sobre adapté aux applications d'entreprise
+
+#### Supprimé
+
+- Bordures verticales entre colonnes (plus épuré)
+- Fond sombre (remplacé par thème clair)
+
+## [0.3.3] - 2024-10-13
+
+### 🔧 UDataTable V3 - Correction finale des icônes d'action
+
+#### Corrigé
+
+- **Icônes d'action** : Utilisation directe de `IconFont.get()` dans le Label au lieu du widget Icon
+- **Affichage** : Les icônes apparaissent maintenant correctement dans les boutons d'action
+- **Centrage** : Utilisation de `halign='center'` et `valign='middle'` pour centrage automatique
+
+#### Technique
+
+- Approche simplifiée : `text=IconFont.get(icon_name)` + `font_name=IconFont.FONT_NAME`
+- Moins de widgets imbriqués (pas de FloatLayout ni Icon widget)
+- Code plus simple et plus performant
+
+## [0.3.2] - 2024-10-13
+
+### 🎨 UDataTable V3 - Intégration des icônes KivyUI
+
+#### Amélioré
+
+- **Icônes** : Utilisation des icônes Lucide de KivyUI au lieu d'emojis
+  - Icône `search` pour la barre de recherche
+  - Icône `x` pour le bouton clear
+  - Icônes `pencil`, `eye`, `trash` pour les actions sur lignes
+- **Centrage** : Icônes correctement centrées dans les boutons avec BoxLayout
+- **Actions** : Boutons d'action affichent uniquement les icônes (pas de texte)
+- **Export** : Boutons CSV/JSON simplifiés avec texte simple dans UButton
+
+#### Corrigé
+
+- Icônes non centrées dans les boutons
+- Texte apparaissant dans les boutons d'action
+- Alignement des icônes dans la barre de recherche
+
+#### Documentation
+
+- Nouveau fichier `UDATATABLE_V3_ICONS.md` avec guide complet des icônes
+- Nouveau fichier `UDATATABLE_V3_READY.md` avec résumé final
+
+## [0.3.1] - 2024-10-13
+
+### 🔧 UDataTable V3 - Corrections et améliorations
+
+#### Corrigé
+
+- **Conflit de noms** : `ActionButton` renommé en `DataTableActionButton` pour éviter conflit avec Kivy
+- **Événements** : Signature correcte avec `*args` pour tous les événements
+- **Initialisation** : `_filtered_data` initialisé correctement avant `super().__init__`
+- **Recherche robuste** : `_apply_search()` gère tous les cas limites (pas de données, pas de colonnes)
+
+#### Amélioré
+
+- **Cohérence** : Utilisation de `UTextInput` au lieu de `TextInput` natif pour la recherche
+- **Cohérence** : Utilisation de `UButton` au lieu de boutons custom pour la toolbar
+- **UX** : Ajout d'icônes emoji (🔍 📄 📋) pour meilleure lisibilité
+- **Style** : Couleurs thématiques (green pour CSV, blue pour JSON, stone pour désélectionner)
+- **Style** : Variants appropriés (outline pour export, ghost pour désélectionner)
+
+#### Technique
+
+- Ordre d'initialisation optimisé dans `__init__`
+- Import dynamique de `UTextInput` et `UButton` pour éviter dépendances circulaires
+- Code simplifié en réutilisant les widgets KivyUI existants
+
+## [0.3.0] - 2024-10-13
+
+### 🚀 UDataTable V3 - Inspiré de NuxtUI Table
+
+#### Ajouté
+
+**Recherche et filtrage**
+
+- Barre de recherche intégrée avec filtrage en temps réel
+- Propriété `searchable` pour activer/désactiver
+- `search_placeholder` pour personnaliser le placeholder
+- `search_columns` pour limiter les colonnes recherchées
+- Méthodes `search()` et `clear_search()`
+- Événement `on_search` pour réagir aux recherches
+- Indicateur de résultats filtrés dans le footer
+
+**Multi-sélection**
+
+- Sélection multiple avec checkboxes
+- Propriété `multi_select` pour activer
+- Checkbox "Select All" dans l'en-tête
+- Propriété `selected_rows` avec liste des indices
+- Méthodes `select_all()`, `deselect_all()`, `get_selected_rows()`
+- Événement `on_multi_select`
+- Compteur de sélection dans la toolbar
+
+**Actions sur lignes**
+
+- Boutons d'action personnalisables par ligne
+- Propriété `row_actions` : `[{'icon': '✎', 'name': 'edit', 'callback': fn}]`
+- Colonne d'actions automatique
+- Événement `on_row_action`
+- Support des callbacks personnalisés
+
+**Formatters de données**
+
+- Formatage personnalisé par colonne
+- Propriété `column_formatters` : `{'col': formatter_fn}`
+- Support dates, nombres, statuts, etc.
+- Méthode `set_column_formatter()` pour ajout dynamique
+
+**Export de données**
+
+- Propriété `exportable` pour activer
+- Méthode `export_to_csv()` pour export CSV
+- Méthode `export_to_json()` pour export JSON
+- Export des données filtrées
+
+**Interface améliorée**
+
+- Toolbar avec actions globales
+- Footer enrichi avec infos de filtrage
+- Nouveaux composants : `SelectCheckbox`, `SearchInput`, `ActionButton`
+- Propriété `show_footer` pour afficher/masquer
+
+#### Modifié
+
+- Utilisation de `_filtered_data` pour l'affichage
+- Pagination et tri sur données filtrées
+- Footer remplace pagination_container
+- Ajout de search_container et toolbar_container
+- Amélioration des performances
+
+#### Corrigé
+
+- Gestion de la sélection avec pagination et recherche
+- Mise à jour automatique lors des changements
+- Synchronisation des checkboxes
+
+#### Documentation
+
+- Nouveau fichier `docs/UDATATABLE_V3.md`
+- Plan d'amélioration `UDATATABLE_V3_PLAN.md`
+- Test complet `tests/test_datatable_v3.py`
+
+#### Rétrocompatibilité
+
+✅ V3 est 100% rétrocompatible avec V2. Toutes les nouvelles fonctionnalités sont optionnelles.
+
 ## [0.2.0] - 2025-01-10
 
 ### 🎉 Améliorations majeures du UDataTable

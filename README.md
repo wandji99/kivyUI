@@ -29,6 +29,8 @@ source .venv/bin/activate  # Linux/Mac
 pip install -e .
 ```
 
+> 💡 **Démarrage ultra-rapide** : Consultez [QUICK_START.md](QUICK_START.md) pour être opérationnel en 5 minutes !
+
 ## 🎮 Démo interactive
 
 Lancez la démo pour voir tous les widgets en action :
@@ -159,10 +161,13 @@ Chaque couleur a 4 variants :
 
 Documentation complète disponible dans le dossier `docs/` :
 
-- [Guide de démarrage](docs/README.md)
-- [Documentation des widgets](docs/widgets/)
-- [Exemples avancés](docs/examples/)
-- [Guide de la démo](DEMO.md)
+- **[📚 Index de la documentation](docs/INDEX.md)** - Point d'entrée principal
+- [🚀 Guide de démarrage](docs/guides/GETTING_STARTED.md) - Installation et premiers pas
+- [🎮 Guide de la démo](docs/guides/DEMO.md) - Démo interactive
+- [🎨 Système de couleurs](docs/guides/COLORS.md) - Palette et variants
+- [📦 Documentation des widgets](docs/widgets/) - Guide par widget
+- [🏗️ Architecture](docs/dev/ARCHITECTURE.md) - Structure du projet
+- [📜 Historique](docs/history/) - Évolution du projet
 
 ## 🛠️ Développement
 
