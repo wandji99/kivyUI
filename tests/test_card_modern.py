@@ -37,7 +37,7 @@ class TestCardApp(App):
 
         # Elevated (défaut)
         card = UCard(
-            variant="elevated",
+            variant="solid",
             title="Variant Elevated",
             description="Style par défaut avec élévation",
             color="blue",
@@ -49,7 +49,7 @@ class TestCardApp(App):
 
         # Outlined
         card = UCard(
-            variant="outlined",
+            variant="outline",
             title="Variant Outlined",
             description="Bordure colorée, fond transparent",
             color="green",
@@ -61,7 +61,7 @@ class TestCardApp(App):
 
         # Filled
         card = UCard(
-            variant="filled",
+            variant="soft",
             title="Variant Filled",
             description="Fond coloré léger",
             color="purple",

@@ -38,7 +38,7 @@ class TestPopoverDebugApp(App):
                 mode=mode,
                 arrow=True,
                 color='blue',
-                variant='elevated',
+                variant='solid',
                 card_size=(dp(200), dp(100))
             )
             

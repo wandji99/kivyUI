@@ -95,7 +95,7 @@ class TestModalImprovedApp(App):
 
         buttons = BoxLayout(spacing=dp(10), size_hint_y=None, height=dp(50))
 
-        variants = [("elevated", "blue"), ("filled", "green"), ("outlined", "purple")]
+        variants = [("solid", "blue"), ("soft", "green"), ("outline", "purple")]
 
         for variant, color in variants:
             btn = UButton(
@@ -346,7 +346,7 @@ class TestModalImprovedApp(App):
             description="Ce modal ne peut pas être fermé en cliquant à l'extérieur",
             size="medium",
             color="red",
-            variant="outlined",
+            variant="outline",
             closable=True,
             prevent_dismiss=True,
         )

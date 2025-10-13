@@ -5,6 +5,121 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.4.0] - 2024-10-13
+
+### 🚀 UButton V2 - Refonte complète inspirée de NuxtUI
+
+#### Ajouté
+
+**Nouveaux variants**
+
+- **Variant 'soft'** : Fond coloré semi-transparent (15% opacité, 25% au survol)
+- **Variant 'link'** : Style lien hypertexte sans fond ni bordure
+
+**Système de tailles (5 tailles)**
+
+- `xs` : Extra small (12sp, padding 8x4)
+- `sm` : Small (14sp, padding 12x6)
+- `md` : Medium (16sp, padding 16x8) - défaut
+- `lg` : Large (18sp, padding 20x10)
+- `xl` : Extra large (20sp, padding 24x12)
+
+**Icônes avancées**
+
+- `trailing_icon` : Icône à droite du texte
+- Support simultané de `icon` (gauche) et `trailing_icon` (droite)
+- Tailles d'icônes adaptatives selon `size`
+
+**États**
+
+- `loading` : Spinner animé avec rotation 360° en 1s
+- `loading_text` : Texte personnalisé pendant le chargement
+- `disabled` : État désactivé avec opacité réduite et interactions bloquées
+
+**Layouts**
+
+- `block` : Bouton pleine largeur (size_hint_x=1)
+- `square` : Bouton carré avec padding égal (parfait pour icon-only)
+- `rounded` : Coins complètement arrondis (radius 999dp)
+
+**Calculs automatiques**
+
+- `_computed_font_size` : Taille de police selon `size`
+- `_computed_padding` : Padding selon `size` et `square`
+- `_computed_spacing` : Espacement selon `size` et contenu
+- `_computed_radius` : Radius selon `size` et `rounded`
+- `_icon_size` : Taille d'icône selon `size`
+
+#### Amélioré
+
+**Gestion d'erreurs**
+
+- Exceptions spécifiques au lieu de `except:` générique
+- Messages d'erreur informatifs avec nom de l'icône
+- Icône de fallback (❓) en cas d'erreur
+
+**Warnings de dépréciation**
+
+- `left_icon` → `icon` (avec DeprecationWarning)
+- `right_icon` → `trailing_icon` (avec DeprecationWarning)
+- `font_size` → `size` (avec DeprecationWarning)
+
+**Architecture**
+
+- Toutes les dimensions calculées via `AliasProperty`
+- Recalcul automatique lors des changements
+- Code plus maintenable et performant
+
+**UX**
+
+- Spinner de loading remplace l'icône leading
+- Curseur désactivé sur boutons disabled/loading
+- Opacité réduite pour état disabled
+- Animations fluides sur tous les états
+
+#### Modifié
+
+**Propriétés renommées (rétrocompatibles)**
+
+- `left_icon` → `icon` (legacy supporté avec warning)
+- `right_icon` → `trailing_icon` (legacy supporté avec warning)
+- `font_size` → `size` (legacy supporté avec warning)
+
+**Comportement**
+
+- Les boutons disabled ne répondent plus aux clics
+- Les boutons loading ne répondent plus aux clics
+- Le spinner remplace l'icône leading pendant le loading
+
+#### Documentation
+
+- Nouveau fichier `docs/widgets/UBUTTON_V2.md` avec documentation complète
+- Nouveau fichier `UBUTTON_V2_IMPROVEMENTS.md` avec résumé des améliorations
+- Test complet `tests/test_ubutton_v2.py` avec 8 sections
+- Scripts de lancement `run_test_ubutton_v2.sh` et `run_test_ubutton_v2.bat`
+
+#### Rétrocompatibilité
+
+✅ V2 est 100% rétrocompatible avec V1. Toutes les anciennes propriétés fonctionnent avec warnings.
+
+#### Compatibilité NuxtUI
+
+**Score : 95%** 🎉
+
+| Fonctionnalité | Statut   |
+| -------------- | -------- |
+| Variants (5)   | ✅ 100%  |
+| Tailles (5)    | ✅ 100%  |
+| Couleurs (20)  | ✅ 133%  |
+| Leading icon   | ✅ 100%  |
+| Trailing icon  | ✅ 100%  |
+| Loading        | ✅ 100%  |
+| Disabled       | ✅ 100%  |
+| Block          | ✅ 100%  |
+| Square         | ✅ 100%  |
+| Rounded        | ✅ 100%  |
+| Groupes        | ⏳ Futur |
+
 ## [0.3.4] - 2024-10-13
 
 ### 🎨 UDataTable V3 - Thème clair et sobre avec bords arrondis

@@ -1,5 +1,12 @@
 from kivy.utils import rgba
 
+# Couleurs pour l'état disabled (standardisées)
+disabled_colors = {
+    'bg': rgba('#f3f4f6'),      # gray-100
+    'text': rgba('#9ca3af'),    # gray-400
+    'border': rgba('#d1d5db'),  # gray-300
+}
+
 colors = {
     'green': {
         'fill': rgba('#4ade80'),
@@ -124,3 +131,109 @@ colors = {
 }
 
 
+
+def get_color_for_variant(color_name, variant='solid', state='normal', hovered=False):
+    """
+    Helper pour obtenir les couleurs appropriées selon le variant et l'état.
+    
+    Cette fonction centralise la logique de gestion des couleurs pour tous les variants,
+    rendant le code plus maintenable et cohérent entre les widgets.
+    
+    Args:
+        color_name (str): Nom de la couleur ('blue', 'green', etc.)
+        variant (str): Type de variant ('solid', 'outline', 'soft', 'ghost', 'link')
+        state (str): État du widget ('normal', 'disabled', 'loading')
+        hovered (bool): Si le widget est survolé
+    
+    Returns:
+        dict: Dictionnaire avec les clés 'bg', 'text', 'border'
+              - bg: Couleur de fond [r, g, b, a]
+              - text: Couleur du texte [r, g, b, a]
+              - border: Couleur de bordure [r, g, b, a]
+    
+    Example:
+        >>> colors_dict = get_color_for_variant('blue', 'solid', hovered=True)
+        >>> bg_color = colors_dict['bg']
+        >>> text_color = colors_dict['text']
+    """
+    # État disabled : couleurs standardisées
+    if state == 'disabled':
+        return {
+            'bg': [0.9, 0.9, 0.9, 0.3],
+            'text': [0.6, 0.6, 0.6, 1],
+            'border': [0.8, 0.8, 0.8, 0.5]
+        }
+    
+    # Récupérer les données de couleur avec fallback vers blue
+    color_data = colors.get(color_name, colors['blue'])
+    
+    # Variant SOLID : fond coloré, texte contrasté
+    if variant == 'solid':
+        return {
+            'bg': color_data['fill_hover'] if hovered else color_data['fill'],
+            'text': color_data['font'],
+            'border': [0, 0, 0, 0]  # Pas de bordure
+        }
+    
+    # Variant OUTLINE : bordure colorée, fond transparent/hover
+    elif variant == 'outline':
+        return {
+            'bg': color_data['outline_hover'] if hovered else [0, 0, 0, 0],
+            'text': color_data['fill'],
+            'border': color_data['fill']
+        }
+    
+    # Variant SOFT : fond coloré semi-transparent
+    elif variant == 'soft':
+        base = color_data['fill']
+        alpha = 0.25 if hovered else 0.15
+        return {
+            'bg': [base[0], base[1], base[2], alpha],
+            'text': color_data['fill'],
+            'border': [0, 0, 0, 0]
+        }
+    
+    # Variant GHOST : transparent, fond au survol
+    elif variant == 'ghost':
+        return {
+            'bg': color_data['outline_hover'] if hovered else [0, 0, 0, 0],
+            'text': color_data['fill'],
+            'border': [0, 0, 0, 0]
+        }
+    
+    # Variant LINK : style lien hypertexte
+    elif variant == 'link':
+        return {
+            'bg': [0, 0, 0, 0],
+            'text': color_data['fill_hover'] if hovered else color_data['fill'],
+            'border': [0, 0, 0, 0]
+        }
+    
+    # Fallback : comportement solid par défaut
+    else:
+        return {
+            'bg': color_data['fill'],
+            'text': color_data['font'],
+            'border': [0, 0, 0, 0]
+        }
+
+
+def get_color(color_name):
+    """
+    Helper pour obtenir les données de couleur brutes (rétrocompatibilité).
+    
+    Args:
+        color_name (str): Nom de la couleur
+    
+    Returns:
+        dict: Données de couleur avec clés 'fill', 'font', 'fill_hover', 'outline_hover'
+    
+    Example:
+        >>> color_data = get_color('blue')
+        >>> fill_color = color_data['fill']
+    """
+    return colors.get(color_name, colors['blue'])
+
+
+# Export des fonctions et données
+__all__ = ['colors', 'disabled_colors', 'get_color_for_variant', 'get_color']

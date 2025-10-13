@@ -13,8 +13,12 @@ from kivy.core.window import Window
 from kivy.metrics import dp
 from kivy.animation import Animation
 from kivy.graphics import Color, Triangle, RoundedRectangle
+from kivy.clock import Clock
 from kivyui.widgets.ucard import UCard
-from kivyui.data.colors import colors
+from kivyui.data.colors import colors, get_color_for_variant
+import logging
+
+logger = logging.getLogger(__name__)
 
 KV = """
 <UPopover>:
@@ -31,7 +35,8 @@ KV = """
             size_hint: None, None
             size: dp(12), dp(12)
             pos: -dp(1000), -dp(1000)
-            canvas.before:
+            canvas:
+                Clear:
                 PushMatrix:
                 Translate:
                     xy: self.center_x, self.center_y
@@ -39,13 +44,11 @@ KV = """
                     angle: root._arrow_rotation
                     origin: 0, 0
                 Translate:
-                    xy: -self.center_x, -self.center_y
-            canvas:
+                    xy: -self.center_x, self.center_y
                 Color:
                     rgba: root._arrow_color
                 Triangle:
                     points: root._arrow_points
-            canvas.after:
                 PopMatrix:
 
         UCard:
@@ -56,6 +59,14 @@ KV = """
             variant: root.variant
             color: root.color
             opacity: 0  # Start invisible
+            canvas.before:
+                PushMatrix:
+                Scale:
+                    origin: self.center_x, self.center_y
+                    x: self.scale if hasattr(self, 'scale') else 1
+                    y: self.scale if hasattr(self, 'scale') else 1
+            canvas.after:
+                PopMatrix:
 
             BoxLayout:
                 id: body
@@ -103,25 +114,52 @@ class UPopover(ModalView):
     arrow = BooleanProperty(True)
     offset = NumericProperty(8)
     open_on_hover = BooleanProperty(False)
+    disabled = BooleanProperty(False)
+    auto_dismiss_timeout = NumericProperty(
+        0
+    )  # 0 = disabled, >0 = auto-dismiss after N seconds
 
     # Animation
     animation_duration = NumericProperty(0.2)
+    enable_scale_animation = BooleanProperty(True)
 
     # Internal properties
-    body = ObjectProperty(None)
+    body = ObjectProperty(None, allownone=True)
     _arrow_color = ListProperty([1, 1, 1, 1])
     _arrow_points = ListProperty([0, 0, 0, 0, 0, 0])
     _arrow_rotation = NumericProperty(0)
     _actual_mode = StringProperty("bottom")  # Mode after fallback
 
     def __init__(self, **kwargs):
+        # Register custom events
+        self.register_event_type("on_open")
+        self.register_event_type("on_close")
+
         super().__init__(**kwargs)
         self._update_arrow_color()
+        self._dismiss_timer = None
+
+        # Schedule body initialization check
+        from kivy.clock import Clock
+
+        Clock.schedule_once(self._ensure_body_ready, 0)
 
     def on_kv_post(self, base_widget):
         """Called after KV is applied - initialize body reference"""
         super().on_kv_post(base_widget)
         self.body = self.ids.body
+
+        # Add scale property to card for animation
+        if not hasattr(self.ids.card, "scale"):
+            from kivy.properties import NumericProperty
+
+            self.ids.card.scale = NumericProperty(1.0)
+            self.ids.card.create_property("scale", 1.0)
+
+    def _ensure_body_ready(self, dt):
+        """Ensure body is initialized"""
+        if self.body is None and hasattr(self, "ids") and hasattr(self.ids, "body"):
+            self.body = self.ids.body
 
     def on_color(self, *args):
         """Update arrow color when color changes"""
@@ -133,81 +171,119 @@ class UPopover(ModalView):
 
     def _update_arrow_color(self):
         """Update arrow color based on card variant and color"""
-        if self.variant == "elevated" or self.variant == "filled":
-            color_data = colors.get(self.color, colors["stone"])
-            self._arrow_color = color_data["fill"]
-        elif self.variant == "outlined":
-            self._arrow_color = [0.15, 0.15, 0.15, 1]
-        else:
-            self._arrow_color = [0.15, 0.15, 0.15, 1]
+        # Use new color system for consistency
+        color_dict = get_color_for_variant(
+            self.color, "solid"
+        )  # Arrow uses solid color
+        self._arrow_color = color_dict["bg"]
 
     def open(self, *largs):
         """Opens the popover with smooth animation."""
+        # Check if disabled
+        if self.disabled:
+            logger.debug("Popover is disabled, ignoring open request")
+            return
+
         if not self.trigger:
             raise ValueError("UPopover: 'trigger' widget must be set before opening.")
 
-        # Set initial opacity for animation
+        # Set initial opacity and scale for animation
         self.opacity = 0
         self.ids.card.opacity = 0
+        if self.enable_scale_animation:
+            self.ids.card.scale = 0.95
 
         # Open the ModalView first
         super().open(*largs)
 
         # Position and animate after opening (when widgets have their final positions)
-        from kivy.clock import Clock
-
         Clock.schedule_once(lambda dt: self._open_and_animate(), 0)
 
         # Bind window resize
         Window.bind(on_resize=self.reposition)
 
+        # Setup auto-dismiss timer if configured
+        if self.auto_dismiss_timeout > 0:
+            self._dismiss_timer = Clock.schedule_once(
+                lambda dt: self.dismiss(), self.auto_dismiss_timeout
+            )
+
     def _open_and_animate(self):
         """Position the popover and start animation"""
         self.reposition()
-        # Debug
-        print(f"Popover positioned at: {self.ids.card.pos}, size: {self.ids.card.size}")
-        print(f"Window size: {Window.width}x{Window.height}")
-        print(f"Actual mode used: {self._actual_mode}")
+        logger.debug(
+            f"Popover positioned at: {self.ids.card.pos}, "
+            f"size: {self.ids.card.size}, "
+            f"mode: {self._actual_mode}"
+        )
         self._animate_in()
+        # Dispatch on_open event after positioning
+        self.dispatch("on_open")
 
     def dismiss(self, *largs, **kwargs):
         """Closes the popover with smooth animation."""
+        # Cancel auto-dismiss timer if active
+        if self._dismiss_timer:
+            self._dismiss_timer.cancel()
+            self._dismiss_timer = None
+
         self._animate_out()
         Window.unbind(on_resize=self.reposition)
+
+        # Dispatch on_close event
+        self.dispatch("on_close")
 
     def _animate_in(self):
         """Fade and scale in animation"""
         card = self.ids.card
 
-        # Animate from current opacity (should be 0) to 1
+        # Animate modal opacity
         anim_modal = Animation(
             opacity=1, duration=self.animation_duration, t="out_cubic"
         )
-        anim_card = Animation(
-            opacity=1, duration=self.animation_duration, t="out_cubic"
-        )
-
         anim_modal.start(self)
+
+        # Animate card with optional scale
+        if self.enable_scale_animation:
+            anim_card = Animation(
+                opacity=1, scale=1.0, duration=self.animation_duration, t="out_cubic"
+            )
+        else:
+            anim_card = Animation(
+                opacity=1, duration=self.animation_duration, t="out_cubic"
+            )
+
         anim_card.start(card)
 
     def _animate_out(self):
         """Fade out animation then dismiss"""
         card = self.ids.card
+        duration = self.animation_duration * 0.7
 
-        anim_modal = Animation(
-            opacity=0, duration=self.animation_duration * 0.7, t="in_cubic"
-        )
-        anim_card = Animation(
-            opacity=0, duration=self.animation_duration * 0.7, t="in_cubic"
-        )
-
+        # Animate modal opacity
+        anim_modal = Animation(opacity=0, duration=duration, t="in_cubic")
         anim_modal.bind(on_complete=lambda *args: super(UPopover, self).dismiss())
         anim_modal.start(self)
+
+        # Animate card with optional scale
+        if self.enable_scale_animation:
+            anim_card = Animation(
+                opacity=0, scale=0.95, duration=duration, t="in_cubic"
+            )
+        else:
+            anim_card = Animation(opacity=0, duration=duration, t="in_cubic")
+
         anim_card.start(card)
 
         # Move off-screen after animation
+        Clock.schedule_once(lambda dt: self._move_offscreen(), duration)
+
+    def _move_offscreen(self):
+        """Move widgets off-screen after animation"""
         self.ids.card.pos = (-dp(1000), -dp(1000))
         self.ids.arrow.pos = (-dp(1000), -dp(1000))
+        # Clear arrow points to ensure it's not visible
+        self._arrow_points = [0, 0, 0, 0, 0, 0]
 
     def reposition(self, *args):
         """Recalculates and sets the popover's position with smart fallback."""
@@ -245,13 +321,15 @@ class UPopover(ModalView):
 
         card.pos = (x, y)
 
-        # Position arrow
+        # Position arrow or hide it
         if self.arrow:
             self._position_arrow(
                 arrow_widget, trigger_pos, trigger_size, x, y, pop_w, pop_h
             )
         else:
+            # Hide arrow completely
             arrow_widget.pos = (-dp(1000), -dp(1000))
+            self._arrow_points = [0, 0, 0, 0, 0, 0]
 
     def _calculate_position(self, mode, trigger_pos, trigger_size, pop_w, pop_h):
         """Calculate position for a given mode"""
@@ -333,13 +411,16 @@ class UPopover(ModalView):
     ):
         """Position and rotate the arrow pointer"""
         arrow_size = dp(12)
+        # Arrow overlaps the card edge by half its size to create seamless connection
+        overlap = arrow_size / 2
         base_mode = self._actual_mode.split("-")[0]  # Get base direction
 
         # Calculate arrow position and rotation based on mode
+        # Arrow overlaps card edge to create visual connection with trigger
         if base_mode == "bottom":
-            # Arrow points up from top of card
+            # Popover is below trigger, arrow points UP from top of card
             arrow_x = trigger_pos[0] + trigger_size[0] / 2 - arrow_size / 2
-            arrow_y = card_y + card_h - dp(1)
+            arrow_y = card_y + card_h - overlap  # Half inside, half outside
             self._arrow_rotation = 0
             # Triangle points up
             self._arrow_points = [
@@ -351,9 +432,9 @@ class UPopover(ModalView):
                 0,  # Bottom right
             ]
         elif base_mode == "top":
-            # Arrow points down from bottom of card
+            # Popover is above trigger, arrow points DOWN from bottom of card
             arrow_x = trigger_pos[0] + trigger_size[0] / 2 - arrow_size / 2
-            arrow_y = card_y - arrow_size + dp(1)
+            arrow_y = card_y - overlap  # Half inside, half outside
             self._arrow_rotation = 180
             # Triangle points down
             self._arrow_points = [
@@ -365,8 +446,8 @@ class UPopover(ModalView):
                 arrow_size,  # Top right
             ]
         elif base_mode == "left":
-            # Arrow points right from right edge of card
-            arrow_x = card_x + card_w - dp(1)
+            # Popover is left of trigger, arrow points RIGHT from right edge of card
+            arrow_x = card_x + card_w - overlap  # Half inside, half outside
             arrow_y = trigger_pos[1] + trigger_size[1] / 2 - arrow_size / 2
             self._arrow_rotation = -90
             # Triangle points right
@@ -379,8 +460,8 @@ class UPopover(ModalView):
                 arrow_size,  # Left top
             ]
         elif base_mode == "right":
-            # Arrow points left from left edge of card
-            arrow_x = card_x - arrow_size + dp(1)
+            # Popover is right of trigger, arrow points LEFT from left edge of card
+            arrow_x = card_x - overlap  # Half inside, half outside
             arrow_y = trigger_pos[1] + trigger_size[1] / 2 - arrow_size / 2
             self._arrow_rotation = 90
             # Triangle points left
@@ -397,14 +478,35 @@ class UPopover(ModalView):
             arrow_y = -dp(1000)
             self._arrow_points = [0, 0, 0, 0, 0, 0]
 
-        # Clamp arrow position to stay on card edge
+        # Clamp arrow position to stay within card bounds (with small margin)
+        # Arrow should point to trigger, so we only clamp to keep it on the card edge
+        margin = dp(4)
         if base_mode in ["bottom", "top"]:
-            arrow_x = max(
-                card_x + dp(8), min(arrow_x, card_x + card_w - arrow_size - dp(8))
-            )
+            # Horizontal clamping: keep arrow on card edge (not too far from edges)
+            # Allow arrow to be positioned anywhere along the card edge to point at trigger
+            min_x = card_x + margin
+            max_x = card_x + card_w - arrow_size - margin
+
+            # Only clamp if arrow would be completely off the card
+            if arrow_x < min_x or arrow_x > max_x:
+                # Clamp to card bounds
+                arrow_x = max(min_x, min(arrow_x, max_x))
         else:
-            arrow_y = max(
-                card_y + dp(8), min(arrow_y, card_y + card_h - arrow_size - dp(8))
-            )
+            # Vertical clamping: keep arrow on card edge
+            min_y = card_y + margin
+            max_y = card_y + card_h - arrow_size - margin
+
+            # Only clamp if arrow would be completely off the card
+            if arrow_y < min_y or arrow_y > max_y:
+                # Clamp to card bounds
+                arrow_y = max(min_y, min(arrow_y, max_y))
 
         arrow_widget.pos = (arrow_x, arrow_y)
+
+    def on_open(self):
+        """Event handler called when popover opens"""
+        pass
+
+    def on_close(self):
+        """Event handler called when popover closes"""
+        pass

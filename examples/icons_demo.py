@@ -3,6 +3,12 @@ Démo interactive du système d'icônes KivyUI
 Affiche toutes les fonctionnalités des icônes Lucide
 """
 
+import sys
+from pathlib import Path
+
+# Ajouter le dossier parent au PYTHONPATH
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout

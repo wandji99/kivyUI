@@ -84,7 +84,7 @@ class WidgetTester(App):
     
     def test_card(self, layout):
         """Test UCard"""
-        card = UCard(variant='elevated', color='blue')
+        card = UCard(variant='solid', color='blue')
         
         header = UCardHeader()
         header.add_widget(UCardTitle(text='Test Card'))

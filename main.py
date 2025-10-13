@@ -91,6 +91,8 @@ BoxLayout:
             variant: 'outline'
             size_hint_x: None
             width: 120
+            trailing_icon: 'external-link'
+            size_variant: 'md'
 
     # Content avec ScrollView
     ScrollView:
@@ -117,6 +119,7 @@ class KivyUIDemo(App):
         # Construire toutes les sections de démo
         self.build_intro_section()
         self.build_buttons_section()
+        self.build_buttons_v2_section()  # Nouvelles fonctionnalités V2
         self.build_cards_section()
         self.build_inputs_section()
         self.build_toggles_section()
@@ -194,7 +197,8 @@ class KivyUIDemo(App):
             content.add_widget(close_btn)
 
             popover.body.add_widget(content)
-            btn.bind(on_release=popover.open)
+            # Use lambda to capture popover in closure
+            btn.bind(on_release=lambda instance, p=popover: p.open())
 
             modes_box.add_widget(btn)
 
@@ -206,9 +210,9 @@ class KivyUIDemo(App):
         styles_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
 
         styles = [
-            ("green", "elevated"),
-            ("purple", "filled"),
-            ("orange", "outlined"),
+            ("green", "solid"),
+            ("purple", "soft"),
+            ("orange", "outline"),
         ]
 
         for color, variant in styles:
@@ -218,6 +222,7 @@ class KivyUIDemo(App):
                 variant=variant,
                 size_hint_x=None,
                 width=110,
+                size_variant='sm'
             )
 
             popover = UPopover(
@@ -246,7 +251,8 @@ class KivyUIDemo(App):
             content.add_widget(close_btn)
 
             popover.body.add_widget(content)
-            btn.bind(on_release=popover.open)
+            # Use lambda to capture popover in closure
+            btn.bind(on_release=lambda instance, p=popover: p.open())
 
             styles_box.add_widget(btn)
 
@@ -317,34 +323,39 @@ class KivyUIDemo(App):
 
     def open_slideover(self, side):
         """Creates and opens a USlideover"""
-        slideover = USlideover(side=side)
-
-        slideover.set_header(
-            title=f"Panneau latéral ({side})",
-            description="Ceci est un panneau qui glisse depuis le côté.",
+        slideover = USlideover(
+            side=side,
+            title=f"Panneau latéral ({side})"
         )
 
-        body_content = BoxLayout(orientation="vertical", spacing=dp(10))
+        # Add content to body
+        body_content = BoxLayout(orientation="vertical", spacing=dp(10), size_hint_y=None)
+        body_content.bind(minimum_height=body_content.setter('height'))
+        
         body_content.add_widget(
             Label(
                 text="Vous pouvez placer n'importe quel widget ici.",
                 color=(0.9, 0.9, 0.9, 1),
+                size_hint_y=None,
+                height=dp(40)
             )
         )
         body_content.add_widget(UTextInput(hint_text="Un champ de texte..."))
-        slideover.set_body(body_content)
+        slideover.body.add_widget(body_content)
 
-        footer_content = BoxLayout(spacing=dp(10))
-        footer_content.add_widget(UButton(text="Confirmer", color="green"))
+        # Add footer buttons
+        footer_content = BoxLayout(spacing=dp(10), size_hint_y=None, height=dp(50))
+        footer_content.add_widget(UButton(text="Confirmer", color="green", size_variant='md'))
         footer_content.add_widget(
             UButton(
                 text="Annuler",
                 color="stone",
                 variant="ghost",
+                size_variant='md',
                 on_release=slideover.dismiss,
             )
         )
-        slideover.set_footer(footer_content)
+        slideover.footer.add_widget(footer_content)
 
         slideover.open()
 
@@ -414,15 +425,17 @@ class KivyUIDemo(App):
         section.add_widget(self.create_title("UButton - Boutons"))
 
         # Variants
-        section.add_widget(self.create_subtitle("Variants"))
+        section.add_widget(self.create_subtitle("Variants (5 types)"))
         variants_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
-        for variant in ["solid", "outline", "ghost", "soft"]:
+        for variant in ["solid", "outline", "soft", "ghost", "link"]:
             btn = UButton(
                 text=variant.capitalize(),
                 color="blue",
                 variant=variant,
                 size_hint_x=None,
                 width=120,
+                size_variant='md',
+                icon='check' if variant == 'solid' else ''
             )
             btn.bind(on_release=lambda x, v=variant: print(f"Clicked {v}"))
             variants_box.add_widget(btn)
@@ -433,12 +446,171 @@ class KivyUIDemo(App):
         colors_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
         for color in ["green", "blue", "red", "purple", "orange"]:
             btn = UButton(
-                text=color.capitalize(), color=color, size_hint_x=None, width=110
+                text=color.capitalize(),
+                color=color,
+                size_hint_x=None,
+                width=110,
+                size_variant='md'
             )
             colors_box.add_widget(btn)
         section.add_widget(colors_box)
 
         self.main_content.add_widget(section)
+
+    def build_buttons_v2_section(self):
+        """Section des nouvelles fonctionnalités UButton V2"""
+        section = self.create_section()
+        section.add_widget(self.create_title("UButton V2 - Nouvelles fonctionnalités"))
+
+        # Tailles
+        section.add_widget(self.create_subtitle("Tailles (xs, sm, md, lg, xl)"))
+        sizes_box = BoxLayout(size_hint_y=None, height=60, spacing=10)
+        for size in ["xs", "sm", "md", "lg", "xl"]:
+            btn = UButton(
+                text=size.upper(),
+                color="green",
+                size_variant=size,
+                icon='star',
+                size_hint_x=None
+            )
+            sizes_box.add_widget(btn)
+        section.add_widget(sizes_box)
+
+        # Icônes
+        section.add_widget(self.create_subtitle("Icônes (leading, trailing, both)"))
+        icons_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
+        
+        btn1 = UButton(
+            text="Leading",
+            icon="arrow-left",
+            color="blue",
+            variant="outline",
+            size_variant="md",
+            size_hint_x=None,
+            width=130
+        )
+        icons_box.add_widget(btn1)
+        
+        btn2 = UButton(
+            text="Trailing",
+            trailing_icon="arrow-right",
+            color="purple",
+            variant="outline",
+            size_variant="md",
+            size_hint_x=None,
+            width=130
+        )
+        icons_box.add_widget(btn2)
+        
+        btn3 = UButton(
+            text="Both",
+            icon="chevron-left",
+            trailing_icon="chevron-right",
+            color="orange",
+            variant="soft",
+            size_variant="md",
+            size_hint_x=None,
+            width=130
+        )
+        icons_box.add_widget(btn3)
+        
+        btn4 = UButton(
+            icon="heart",
+            square=True,
+            color="red",
+            size_variant="md",
+            size_hint_x=None
+        )
+        icons_box.add_widget(btn4)
+        
+        section.add_widget(icons_box)
+
+        # Loading state
+        section.add_widget(self.create_subtitle("Loading State"))
+        loading_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
+        
+        self.demo_loading_btn = UButton(
+            text="Click to Load",
+            color="blue",
+            size_variant="md",
+            icon="download",
+            size_hint_x=None,
+            width=150
+        )
+        self.demo_loading_btn.bind(on_release=self.demo_loading)
+        loading_box.add_widget(self.demo_loading_btn)
+        
+        btn_loading = UButton(
+            text="Loading...",
+            color="green",
+            loading=True,
+            size_variant="md",
+            size_hint_x=None,
+            width=150
+        )
+        loading_box.add_widget(btn_loading)
+        
+        section.add_widget(loading_box)
+
+        # Disabled & Block
+        section.add_widget(self.create_subtitle("Disabled & Block"))
+        misc_box = BoxLayout(orientation='vertical', size_hint_y=None, height=110, spacing=10)
+        
+        disabled_box = BoxLayout(size_hint_y=None, height=50, spacing=10)
+        btn_disabled = UButton(
+            text="Disabled",
+            disabled=True,
+            color="blue",
+            size_variant="md",
+            icon="x",
+            size_hint_x=None,
+            width=150
+        )
+        disabled_box.add_widget(btn_disabled)
+        
+        btn_rounded = UButton(
+            text="Rounded",
+            rounded=True,
+            color="purple",
+            size_variant="md",
+            size_hint_x=None,
+            width=150
+        )
+        disabled_box.add_widget(btn_rounded)
+        misc_box.add_widget(disabled_box)
+        
+        btn_block = UButton(
+            text="Block Button (Full Width)",
+            block=True,
+            color="green",
+            size_variant="lg",
+            icon="maximize",
+            size_hint_y=None,
+            height=50
+        )
+        misc_box.add_widget(btn_block)
+        
+        section.add_widget(misc_box)
+
+        self.main_content.add_widget(section)
+    
+    def demo_loading(self, instance):
+        """Démo du loading state"""
+        instance.loading = True
+        instance.loading_text = "Downloading..."
+        Clock.schedule_once(lambda dt: self.stop_demo_loading(instance), 3)
+    
+    def stop_demo_loading(self, instance):
+        """Arrête le loading"""
+        instance.loading = False
+        instance.text = "Done!"
+        instance.icon = "check-circle"
+        Clock.schedule_once(lambda dt: self.reset_demo_loading(instance), 2)
+    
+    def reset_demo_loading(self, instance):
+        """Reset le bouton"""
+        instance.text = "Click to Load"
+        instance.icon = "download"
 
     def build_cards_section(self):
         """Section des cartes"""
