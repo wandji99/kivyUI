@@ -141,11 +141,13 @@ KV = """
 
 class UCardImage(Image):
     """Image de couverture pour la card"""
+
     pass
 
 
 class UCardHeaderIcon(Label):
     """Icône dans le header"""
+
     icon_text = StringProperty("")
     icon_color = ListProperty([1, 1, 1, 1])
     icon_font_name = StringProperty("Roboto")
@@ -153,54 +155,64 @@ class UCardHeaderIcon(Label):
 
 class UCardHeaderAvatar(BoxLayout):
     """Avatar dans le header"""
+
     avatar_source = StringProperty("")
     avatar_bg_color = ListProperty([0.5, 0.5, 0.5, 1])
 
 
 class UCardHeaderContent(BoxLayout):
     """Contenu du header (titre + description)"""
+
     pass
 
 
 class UCardTitle(Label):
     """Titre de la card"""
+
     title_color = ListProperty([1, 1, 1, 1])
 
 
 class UCardDescription(Label):
     """Description de la card"""
+
     description_color = ListProperty([0.7, 0.7, 0.7, 1])
 
 
 class UCardBadge(Label):
     """Badge dans le header"""
+
     badge_color = ListProperty([1, 1, 1, 1])
     badge_bg_color = ListProperty([0.3, 0.6, 1, 1])
 
 
 class UCardDivider(BoxLayout):
     """Séparateur entre sections"""
+
     divider_color = ListProperty([0.3, 0.3, 0.3, 0.3])
 
 
 class UCardHeader(BoxLayout):
     """Header de la card"""
+
     header_padding = ListProperty([16, 16, 16, 16])
 
 
 class UCardContent(BoxLayout):
     """Contenu principal de la card"""
+
     content_padding = ListProperty([16, 0, 16, 16])
     content_spacing = NumericProperty(10)
 
 
 class UCardFooter(BoxLayout):
     """Footer de la card"""
+
     footer_padding = ListProperty([16, 0, 16, 16])
 
 
 class UCardLoadingOverlay(BoxLayout):
     """Overlay de chargement"""
+
     card_radius = NumericProperty(10)
 
 
@@ -264,7 +276,7 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
         self._create_structure()
         self._update_padding()
         self._update_graphics()
-    
+
     def _create_structure(self):
         """Crée la structure de la card"""
         # Image de couverture
@@ -358,34 +370,40 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
         }
         # Note: Le padding est géré par les sous-composants
         # On ne met pas de padding sur la card elle-même pour l'image
-    
+
     def _update_graphics(self, *args):
         """Met à jour les graphiques de la card"""
         # Dessiner le highlight si selected
         if self.selected:
             # Supprimer l'ancien highlight s'il existe
-            if hasattr(self, '_highlight_instruction'):
+            if hasattr(self, "_highlight_instruction"):
                 self.canvas.before.remove(self._highlight_instruction)
                 self.canvas.before.remove(self._highlight_color)
-            
+
             # Dessiner le nouveau highlight
             with self.canvas.before:
                 self._highlight_color = Color(*self.highlight_color)
                 self._highlight_instruction = Line(
                     rounded_rectangle=(
-                        self.x, self.y, self.width, self.height,
-                        self.radius_value, self.radius_value,
-                        self.radius_value, self.radius_value, 100
+                        self.x,
+                        self.y,
+                        self.width,
+                        self.height,
+                        self.radius_value,
+                        self.radius_value,
+                        self.radius_value,
+                        self.radius_value,
+                        100,
                     ),
-                    width=2
+                    width=2,
                 )
         else:
             # Supprimer le highlight si pas selected
-            if hasattr(self, '_highlight_instruction'):
+            if hasattr(self, "_highlight_instruction"):
                 self.canvas.before.remove(self._highlight_instruction)
                 self.canvas.before.remove(self._highlight_color)
-                delattr(self, '_highlight_instruction')
-                delattr(self, '_highlight_color')
+                delattr(self, "_highlight_instruction")
+                delattr(self, "_highlight_color")
 
     def _on_hover(self, instance, hovered):
         """Gère l'effet hover"""
@@ -430,7 +448,7 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
         if self.clickable:
             if self.on_click and callable(self.on_click):
                 self.on_click(self)
-    
+
     def _get_icon_text(self):
         """Retourne le texte de l'icône"""
         if not self.icon:

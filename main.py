@@ -7,6 +7,8 @@ from kivy.uix.scrollview import ScrollView
 from kivy.metrics import dp
 
 from kivyui.widgets import *
+from kivyui.widgets.udatepicker_v2 import UDatePickerV2
+from datetime import datetime, timedelta
 
 # Interface KV pour la démo complète
 KV_STRING = """
@@ -132,6 +134,7 @@ class KivyUIDemo(App):
         self.build_tabs_section()
         self.build_datatable_section()
         self.build_popover_section()
+        self.build_datepicker_section()
         self.build_toast_section()
         self.build_slideover_section()
 
@@ -295,6 +298,104 @@ class KivyUIDemo(App):
         styles_box.add_widget(btn_no_arrow)
 
         section.add_widget(styles_box)
+
+        self.main_content.add_widget(section)
+
+    def build_datepicker_section(self):
+        """Section for UDatePicker V2"""
+        section = self.create_section()
+        section.add_widget(self.create_title("UDatePicker V2 - Sélecteur de dates moderne"))
+
+        section.add_widget(
+            self.create_subtitle("Inspiré de NuxtUI Calendar avec mode single et range")
+        )
+
+        # Row 1: Single date selection
+        row1 = BoxLayout(size_hint_y=None, height=dp(60), spacing=dp(10))
+
+        # Simple date picker
+        picker_simple = UDatePickerV2(
+            color="primary",
+            mode="single",
+            placeholder="Sélectionner une date",
+        )
+        
+        def on_date_select(instance, selected_date):
+            print(f"Date sélectionnée: {selected_date}")
+        
+        picker_simple.bind(on_date_select=on_date_select)
+        row1.add_widget(picker_simple)
+
+        # With different color
+        picker_blue = UDatePickerV2(
+            color="blue",
+            mode="single",
+            placeholder="Date (bleu)",
+        )
+        picker_blue.bind(on_date_select=on_date_select)
+        row1.add_widget(picker_blue)
+
+        section.add_widget(row1)
+
+        # Row 2: Range selection
+        section.add_widget(self.create_subtitle("Sélection de plage"))
+
+        row2 = BoxLayout(size_hint_y=None, height=dp(60), spacing=dp(10))
+
+        picker_range = UDatePickerV2(
+            color="green",
+            mode="range",
+            placeholder="Sélectionner une plage",
+        )
+        
+        def on_range_select(instance, start_date, end_date):
+            days = (end_date - start_date).days + 1
+            print(f"Plage: {start_date} à {end_date} ({days} jours)")
+        
+        picker_range.bind(on_range_select=on_range_select)
+        row2.add_widget(picker_range)
+
+        # Range with different color
+        picker_range_purple = UDatePickerV2(
+            color="purple",
+            mode="range",
+            placeholder="Plage (violet)",
+        )
+        picker_range_purple.bind(on_range_select=on_range_select)
+        row2.add_widget(picker_range_purple)
+
+        section.add_widget(row2)
+
+        # Row 3: With constraints
+        section.add_widget(self.create_subtitle("Avec contraintes min/max"))
+
+        row3 = BoxLayout(size_hint_y=None, height=dp(60), spacing=dp(10))
+
+        today = datetime.now()
+        min_date = today - timedelta(days=7)
+        max_date = today + timedelta(days=30)
+
+        picker_constrained = UDatePickerV2(
+            color="orange",
+            mode="single",
+            placeholder="7 derniers jours à 30 prochains",
+            min_date=min_date,
+            max_date=max_date,
+        )
+        picker_constrained.bind(on_date_select=on_date_select)
+        row3.add_widget(picker_constrained)
+
+        # Future dates only
+        picker_future = UDatePickerV2(
+            color="cyan",
+            mode="single",
+            placeholder="Dates futures uniquement",
+            min_date=today,
+        )
+        picker_future.bind(on_date_select=on_date_select)
+        row3.add_widget(picker_future)
+
+        section.add_widget(row3)
 
         self.main_content.add_widget(section)
 

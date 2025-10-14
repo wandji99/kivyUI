@@ -142,115 +142,37 @@ class UTextInput(HoverBehavior, BoxLayout):
     Widget TextInput moderne pour Kivy, inspiré de NuxtUI
     """
 
-    # AMÉLIORATION 1: Refactoring de _update_colors avec une structure de données
+    # Style map for different states and variants
     STYLE_MAP = {
         "outline": {
-            "normal": {
-                "bg": [0, 0, 0, 0],
-                "border": [0.3, 0.3, 0.3, 1],
-                "border_w": 1,
-                "show": True,
-            },
-            "hovered": {
-                "bg": [0.05, 0.05, 0.05, 1],
-                "border": [0.6, 0.6, 0.6, 1],
-                "border_w": 1,
-                "show": True,
-            },
-            "focused": {
-                "bg": [0, 0, 0, 0],
-                "border": "theme",
-                "border_w": 2,
-                "show": True,
-            },
+            "default": {"bg": [0.1, 0.1, 0.1, 1], "border": [0.3, 0.3, 0.3, 1]},
+            "hovered": {"bg": [0.12, 0.12, 0.12, 1], "border": "theme"},
+            "focused": {"bg": [0.12, 0.12, 0.12, 1], "border": "theme"},
         },
         "soft": {
-            "normal": {
-                "bg": "theme_10",
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "hovered": {
-                "bg": "theme_12",
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "focused": {
-                "bg": "theme_15",
-                "border": "theme",
-                "border_w": 2,
-                "show": False,
-            },
+            "default": {"bg": [0.15, 0.15, 0.15, 1], "border": [0, 0, 0, 0]},
+            "hovered": {"bg": [0.18, 0.18, 0.18, 1], "border": [0, 0, 0, 0]},
+            "focused": {"bg": [0.18, 0.18, 0.18, 1], "border": "theme"},
         },
         "ghost": {
-            "normal": {
-                "bg": [0, 0, 0, 0],
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "hovered": {
-                "bg": [0.08, 0.08, 0.08, 1],
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "focused": {
-                "bg": [0.1, 0.1, 0.1, 1],
-                "border": "theme",
-                "border_w": 2,
-                "show": False,
-            },
+            "default": {"bg": [0, 0, 0, 0], "border": [0, 0, 0, 0]},
+            "hovered": {"bg": [0.1, 0.1, 0.1, 1], "border": [0, 0, 0, 0]},
+            "focused": {"bg": [0.12, 0.12, 0.12, 1], "border": "theme"},
         },
         "none": {
-            "normal": {
-                "bg": [0, 0, 0, 0],
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "hovered": {
-                "bg": [0.05, 0.05, 0.05, 1],
-                "border": [0, 0, 0, 0],
-                "border_w": 0,
-                "show": False,
-            },
-            "focused": {
-                "bg": [0, 0, 0, 0],
-                "border": "theme",
-                "border_w": 2,
-                "show": False,
-            },
-        },
-        "error": {
-            "outline": {
-                "bg": [0, 0, 0, 0],
-                "border": [0.94, 0.27, 0.27, 1],
-                "border_w": "focused_2_1",
-                "show": True,
-            },
-            "soft": {
-                "bg": [0.94, 0.27, 0.27, 0.1],
-                "border": [0.94, 0.27, 0.27, 1],
-                "border_w": "focused_2_1",
-                "show": False,
-            },
+            "default": {"bg": [0, 0, 0, 0], "border": [0, 0, 0, 0]},
+            "hovered": {"bg": [0, 0, 0, 0], "border": [0, 0, 0, 0]},
+            "focused": {"bg": [0, 0, 0, 0], "border": [0, 0, 0, 0]},
         },
         "disabled": {
-            "outline": {
-                "bg": [0.05, 0.05, 0.05, 1],
-                "border": [0.2, 0.2, 0.2, 1],
-                "border_w": 1,
-                "show": True,
-            },
-            "default": {
-                "bg": [0.05, 0.05, 0.05, 1],
-                "border": [0.2, 0.2, 0.2, 1],
-                "border_w": 1,
-                "show": False,
-            },
+            "outline": {"bg": [0.08, 0.08, 0.08, 1], "border": [0.2, 0.2, 0.2, 1]},
+            "soft": {"bg": [0.08, 0.08, 0.08, 1], "border": [0, 0, 0, 0]},
+            "default": {"bg": [0.08, 0.08, 0.08, 1], "border": [0.2, 0.2, 0.2, 1]},
+        },
+        "error": {
+            "outline": {"bg": [0.1, 0.1, 0.1, 1], "border": [0.94, 0.27, 0.27, 1]},
+            "soft": {"bg": [0.15, 0.1, 0.1, 1], "border": [0.94, 0.27, 0.27, 1]},
+            "default": {"bg": [0.1, 0.1, 0.1, 1], "border": [0.94, 0.27, 0.27, 1]},
         },
     }
 
@@ -307,9 +229,6 @@ class UTextInput(HoverBehavior, BoxLayout):
 
     __events__ = ("on_text_validate",)
 
-    # AMÉLIORATION 2: Propriétés privées pour l'optimisation des icônes
-    _clear_button_container = ObjectProperty(None)
-
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.bind(
@@ -345,52 +264,96 @@ class UTextInput(HoverBehavior, BoxLayout):
         trailing_container.clear_widgets()
 
         if self.leading_icon:
-            leading_container.add_widget(
-                self._create_icon(
-                    self.leading_icon,
-                    self.on_leading_icon_press,
-                    size=18,
-                )
+            from kivy.uix.anchorlayout import AnchorLayout
+
+            # Wrap icon in AnchorLayout for centering
+            anchor = AnchorLayout(
+                size_hint=(None, None),
+                size=(
+                    18,
+                    self.input_height - dp(16),
+                ),  # Match input height minus padding
+                anchor_x="center",
+                anchor_y="center",
             )
+
+            leading_icon_widget = Icon(
+                self.leading_icon, size=18, color=self.icon_color
+            )
+
+            if self.on_leading_icon_press:
+                # Wrap in button behavior
+                class IconButton(ButtonBehavior, BoxLayout):
+                    pass
+
+                btn_container = IconButton()
+                btn_container.size_hint = (None, None)
+                btn_container.size = (18, 18)
+                btn_container.bind(on_release=lambda x: self.on_leading_icon_press())
+                btn_container.add_widget(leading_icon_widget)
+                anchor.add_widget(btn_container)
+            else:
+                anchor.add_widget(leading_icon_widget)
+
+            leading_container.add_widget(anchor)
+
+        # Trailing icons (loading, clear, trailing)
+        from kivy.uix.anchorlayout import AnchorLayout
 
         if self.loading:
             trailing_container.add_widget(self._create_icon("loader-2", size=18))
         else:
-            if self.clearable:
-                if not self._clear_button_container:
-                    self._clear_button_container = self._create_icon(
-                        "x", lambda: self.clear(), size=16
-                    )
-                self._update_clear_button_visibility()
-                trailing_container.add_widget(self._clear_button_container)
-
-            if self.trailing_icon:
-                trailing_container.add_widget(
-                    self._create_icon(
-                        self.trailing_icon,
-                        self.on_trailing_icon_press,
-                        size=18,
-                    )
+            # Clear button
+            if self.clearable and self.text:
+                anchor = AnchorLayout(
+                    size_hint=(None, None),
+                    size=(18, self.input_height - dp(16)),
+                    anchor_x="center",
+                    anchor_y="center",
                 )
 
-    def _create_icon(self, icon_name, callback=None, size=18):
-        """Helper to create an icon with an optional callback."""
-        anchor = AnchorLayout(
-            size_hint=(None, None),
-            size=(size, self.input_height - dp(16)),
-            anchor_x="center",
-            anchor_y="center",
-        )
-        icon_widget = Icon(icon_name, size=size, color=self.icon_color)
+                class ClearButton(ButtonBehavior, BoxLayout):
+                    pass
 
-        if callback:
-            btn_container = _ClickableIcon(size_hint=(None, None), size=(size, size))
-            btn_container.bind(on_release=lambda x: callback())
-            btn_container.add_widget(icon_widget)
-            anchor.add_widget(btn_container)
-        else:
-            anchor.add_widget(icon_widget)
-        return anchor
+                clear_btn_container = ClearButton()
+                clear_btn_container.size_hint = (None, None)
+                clear_btn_container.size = (16, 16)
+                clear_icon = Icon("x", size=16, color=self.icon_color)
+                clear_btn_container.add_widget(clear_icon)
+                clear_btn_container.bind(on_release=lambda x: self.clear())
+                anchor.add_widget(clear_btn_container)
+                trailing_container.add_widget(anchor)
+
+            # Trailing icon
+            if self.trailing_icon:
+                anchor = AnchorLayout(
+                    size_hint=(None, None),
+                    size=(18, self.input_height - dp(16)),
+                    anchor_x="center",
+                    anchor_y="center",
+                )
+
+                trailing_icon_widget = Icon(
+                    self.trailing_icon, size=18, color=self.icon_color
+                )
+
+                if self.on_trailing_icon_press:
+
+                    class TrailingButton(ButtonBehavior, BoxLayout):
+                        pass
+
+                    btn_container = TrailingButton()
+                    btn_container.size_hint = (None, None)
+                    btn_container.size = (18, 18)
+                    btn_container.bind(
+                        on_release=lambda x: self.on_trailing_icon_press()
+                    )
+                    btn_container.add_widget(trailing_icon_widget)
+                    anchor.add_widget(btn_container)
+                else:
+                    anchor.add_widget(trailing_icon_widget)
+
+                trailing_container.add_widget(anchor)
 
     def _get_padding_value(self):
         padding_map = {
@@ -440,23 +403,29 @@ class UTextInput(HoverBehavior, BoxLayout):
 
         # Set Colors
         bg = style.get("bg")
-        if isinstance(bg, str) and "theme" in bg:
-            alpha = int(bg.split("_")[-1]) / 100.0
-            self.background_color = [*base_color[:3], alpha]
-        else:
-            self.background_color = bg
+        if bg:
+            if isinstance(bg, str) and "theme" in bg:
+                alpha = int(bg.split("_")[-1]) / 100.0
+                self.background_color = [*base_color[:3], alpha]
+            else:
+                self.background_color = bg
 
         border = style.get("border")
-        self.border_color = base_color if border == "theme" else border
+        if border:
+            self.border_color = base_color if border == "theme" else border
 
         # Set Dimensions/Visibility
         border_w = style.get("border_w")
         if border_w == "focused_2_1":
             self.border_width = 2 if self.focused else 1
+        elif border_w is not None and border_w > 0:
+            self.border_width = border_w
         else:
-            self.border_width = border_w if border_w > 0 else 1
+            self.border_width = 1
 
-        self.show_border = style.get("show")
+        show = style.get("show")
+        if show is not None:
+            self.show_border = show
 
         # Set Text/Icon colors based on state
         if state == "disabled":
@@ -471,10 +440,63 @@ class UTextInput(HoverBehavior, BoxLayout):
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
             self.icon_color = base_color
-        else:  # normal or hovered
+            self.border_width = 2
+        elif self.hovered:
+            # État hover selon variant
+            if self.variant == "outline":
+                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.border_color = [0.6, 0.6, 0.6, 1]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [
+                    base_color[0],
+                    base_color[1],
+                    base_color[2],
+                    0.12,
+                ]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0.08, 0.08, 0.08, 1]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0.05, 0.05, 0.05, 1]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+
             self.text_color = [1, 1, 1, 1]
             self.hint_text_color = [0.6, 0.6, 0.6, 1]
-            self.icon_color = [0.7, 0.7, 0.7, 1] if self.hovered else [0.6, 0.6, 0.6, 1]
+            self.icon_color = [0.7, 0.7, 0.7, 1]
+            self.border_width = 1
+        else:
+            # État normal selon variant
+            if self.variant == "outline":
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0.3, 0.3, 0.3, 1]
+                self.show_border = True
+            elif self.variant == "soft":
+                self.background_color = [
+                    base_color[0],
+                    base_color[1],
+                    base_color[2],
+                    0.1,
+                ]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            elif self.variant == "ghost":
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+            else:  # none
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+
+            self.text_color = [1, 1, 1, 1]
+            self.hint_text_color = [0.6, 0.6, 0.6, 1]
+            self.icon_color = [0.6, 0.6, 0.6, 1]
+            self.border_width = 1
 
     def _on_text_change(self, text):
         """Handle text change from TextInput widget."""
