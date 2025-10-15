@@ -1,5 +1,6 @@
 from kivy.lang import Builder
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
 from kivy.uix.image import Image
 from kivy.uix.behaviors import ButtonBehavior
@@ -13,9 +14,11 @@ from kivy.properties import (
 )
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.animation import Animation
+from kivy.metrics import dp
+from kivy.clock import Clock
 
 from kivyui.behaviors import HoverBehavior
-from kivyui.data.colors import colors
+from kivyui.data.colors import colors, get_color_for_variant
 
 KV = """
 <UCard>:
@@ -136,6 +139,14 @@ KV = """
             size: self.size
             pos: self.pos
             radius: [root.card_radius]
+    
+    # Spinner au centre
+    FloatLayout:
+        ULoading:
+            size_hint: None, None
+            size: dp(40), dp(40)
+            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: 'white'
 """
 
 
@@ -362,14 +373,22 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
         self._footer_widget.add_widget(widget)
 
     def _update_padding(self, *args):
+        """Met à jour le padding avec des tokens"""
         padding_map = {
             "none": [0, 0, 0, 0],
-            "small": [10, 10, 10, 10],
-            "medium": [16, 16, 16, 16],
-            "large": [24, 24, 24, 24],
+            "small": [dp(8), dp(8), dp(8), dp(8)],
+            "medium": [dp(16), dp(16), dp(16), dp(16)],
+            "large": [dp(24), dp(24), dp(24), dp(24)],
         }
-        # Note: Le padding est géré par les sous-composants
-        # On ne met pas de padding sur la card elle-même pour l'image
+        padding = padding_map.get(self.card_padding, padding_map["medium"])
+        
+        # Appliquer le padding aux composants
+        if self._header_widget:
+            self._header_widget.header_padding = padding
+        if self._content_widget:
+            self._content_widget.content_padding = [padding[0], 0, padding[2], padding[3]]
+        if self._footer_widget:
+            self._footer_widget.footer_padding = [padding[0], 0, padding[2], padding[3]]
 
     def _update_graphics(self, *args):
         """Met à jour les graphiques de la card"""
@@ -406,32 +425,51 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
                 delattr(self, "_highlight_color")
 
     def _on_hover(self, instance, hovered):
-        """Gère l'effet hover"""
+        """Gère l'effet hover avec animation moderne"""
         if not self.clickable and not self.selectable:
             return
 
         if self.disabled:
             return
 
-        # Animation subtile
+        # Animation de scale et opacity
         if hovered:
-            anim = Animation(opacity=0.9, duration=0.1)
+            # Légère élévation et réduction d'opacité
+            anim = Animation(
+                opacity=0.95,
+                duration=0.15,
+                t='out_cubic'
+            )
+            # Effet de "lift" pour elevated
+            if self.variant == "elevated":
+                # On pourrait ajouter une shadow plus prononcée ici
+                pass
         else:
-            anim = Animation(opacity=1, duration=0.1)
+            anim = Animation(
+                opacity=1.0,
+                duration=0.15,
+                t='out_cubic'
+            )
         anim.start(self)
 
     def _update_loading(self, *args):
-        """Met à jour l'état de chargement"""
+        """Met à jour l'état de chargement avec spinner"""
         if self.loading:
             if not self._loading_overlay:
                 self._loading_overlay = UCardLoadingOverlay()
                 self._loading_overlay.card_radius = self.radius
-                # TODO: Ajouter un spinner
             if self._loading_overlay not in self.children:
                 self.add_widget(self._loading_overlay)
+                # Animation d'apparition
+                self._loading_overlay.opacity = 0
+                anim = Animation(opacity=1, duration=0.2, t='out_cubic')
+                anim.start(self._loading_overlay)
         else:
             if self._loading_overlay and self._loading_overlay in self.children:
-                self.remove_widget(self._loading_overlay)
+                # Animation de disparition
+                anim = Animation(opacity=0, duration=0.2, t='in_cubic')
+                anim.bind(on_complete=lambda *args: self.remove_widget(self._loading_overlay))
+                anim.start(self._loading_overlay)
 
     def on_release(self):
         """Appelé quand la card est cliquée"""
@@ -450,40 +488,37 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
                 self.on_click(self)
 
     def _get_icon_text(self):
-        """Retourne le texte de l'icône"""
+        """Retourne le texte de l'icône Lucide"""
         if not self.icon:
             return ""
 
         try:
             from kivyui.icons import icon
-
             return icon(self.icon)
-        except:
-            return self.icon
+        except Exception as e:
+            print(f"Warning: Could not load icon '{self.icon}': {e}")
+            return ""
 
     def _get_icon_color(self):
-        """Retourne la couleur de l'icône"""
-        color_data = colors.get(self.color, colors["stone"])
-        return color_data.get("fill", [0.3, 0.6, 1, 1])
+        """Retourne la couleur de l'icône avec le système V2"""
+        color_dict = get_color_for_variant(self.color, 'solid')
+        return color_dict.get('bg', [0.3, 0.6, 1, 1])
 
     def _get_title_color(self):
         """Retourne la couleur du titre"""
-        return [1, 1, 1, 1]
+        return [0.95, 0.95, 0.95, 1]
 
     def _get_description_color(self):
         """Retourne la couleur de la description"""
-        return [0.7, 0.7, 0.7, 1]
+        return [0.65, 0.65, 0.65, 1]
 
     def _get_badge_colors(self):
-        """Retourne les couleurs du badge"""
-        if self.badge_color:
-            color_data = colors.get(self.badge_color, colors["blue"])
-            bg_color = color_data.get("fill", [0.3, 0.6, 1, 1])
-            return [1, 1, 1, 1], bg_color
-        else:
-            color_data = colors.get(self.color, colors["stone"])
-            bg_color = color_data.get("fill", [0.3, 0.6, 1, 1])
-            return [1, 1, 1, 1], bg_color
+        """Retourne les couleurs du badge avec le système V2"""
+        badge_color = self.badge_color if self.badge_color else self.color
+        color_dict = get_color_for_variant(badge_color, 'solid')
+        bg_color = color_dict.get('bg', [0.3, 0.6, 1, 1])
+        text_color = color_dict.get('text', [1, 1, 1, 1])
+        return text_color, bg_color
 
     def _get_radius_value(self):
         return self.radius
@@ -491,43 +526,45 @@ class UCard(HoverBehavior, ButtonBehavior, BoxLayout):
     radius_value = AliasProperty(_get_radius_value, None, bind=["radius"])
 
     def _get_background_color(self):
-        color_data = colors.get(self.color, colors["stone"])
-        fill_color = color_data.get("fill", [0.1, 0.1, 0.1, 1])
-
-        if self.variant == "filled":
-            return [fill_color[0], fill_color[1], fill_color[2], 0.2]
-        elif self.variant == "outlined":
-            return [0, 0, 0, 0]  # Transparent
-        elif self.variant == "soft":
-            return [fill_color[0], fill_color[1], fill_color[2], 0.1]
-        else:  # elevated
-            return [0.1, 0.1, 0.1, 0.8]
+        """Retourne la couleur de fond avec le système V2"""
+        color_dict = get_color_for_variant(self.color, self.variant)
+        
+        if self.variant == "outlined":
+            # Outlined a un fond transparent
+            return [0.08, 0.08, 0.08, 1]
+        elif self.variant == "elevated":
+            # Elevated a un fond sombre avec élévation
+            return [0.12, 0.12, 0.12, 1]
+        else:
+            # Soft et filled utilisent le bg du système
+            return color_dict.get('bg', [0.1, 0.1, 0.1, 1])
 
     background_color = AliasProperty(
         _get_background_color, None, bind=["color", "variant"]
     )
 
     def _get_border_color(self):
-        color_data = colors.get(self.color, colors["stone"])
-        fill_color = color_data.get("fill", [0.3, 0.3, 0.3, 1])
-
+        """Retourne la couleur de bordure avec le système V2"""
+        color_dict = get_color_for_variant(self.color, self.variant)
+        
         if self.variant == "outlined":
-            return fill_color
+            # Outlined utilise la couleur du thème pour la bordure
+            return color_dict.get('border', [0.3, 0.3, 0.3, 1])
         elif self.variant == "elevated":
-            return [0.3, 0.3, 0.3, 0.5]
-        elif self.variant == "soft":
-            return [fill_color[0], fill_color[1], fill_color[2], 0.3]
-        else:  # filled
-            return [fill_color[0], fill_color[1], fill_color[2], 0.3]
+            # Elevated a une bordure subtile
+            return [0.2, 0.2, 0.2, 0.3]
+        else:
+            # Soft et filled ont des bordures transparentes ou subtiles
+            border = color_dict.get('border', [0, 0, 0, 0])
+            return border if border != [0, 0, 0, 0] else [0.15, 0.15, 0.15, 0.2]
 
     border_color = AliasProperty(_get_border_color, None, bind=["color", "variant"])
 
     @property
     def highlight_color(self):
-        """Couleur du highlight pour selected"""
-        color_data = colors.get(self.color, colors["stone"])
-        fill_color = color_data.get("fill", [0.3, 0.6, 1, 1])
-        return fill_color
+        """Couleur du highlight pour selected avec le système V2"""
+        color_dict = get_color_for_variant(self.color, 'solid')
+        return color_dict.get('bg', [0.3, 0.6, 1, 1])
 
 
 Builder.load_string(KV)

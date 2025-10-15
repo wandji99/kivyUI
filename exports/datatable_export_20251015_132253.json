@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Alice Martin",
+    "email": "alice@example.com",
+    "role": "Admin",
+    "status": "Actif",
+    "date": "2024-01-15",
+    "salary": 75000
+  },
+  {
+    "id": 2,
+    "name": "Bob Dupont",
+    "email": "bob@example.com",
+    "role": "User",
+    "status": "Inactif",
+    "date": "2024-02-20",
+    "salary": 55000
+  },
+  {
+    "id": 3,
+    "name": "Claire Bernard",
+    "email": "claire@example.com",
+    "role": "Manager",
+    "status": "Actif",
+    "date": "2024-03-10",
+    "salary": 85000
+  },
+  {
+    "id": 4,
+    "name": "David Moreau",
+    "email": "david@example.com",
+    "role": "User",
+    "status": "Actif",
+    "date": "2024-01-25",
+    "salary": 60000
+  },
+  {
+    "id": 5,
+    "name": "Emma Petit",
+    "email": "emma@example.com",
+    "role": "Admin",
+    "status": "Inactif",
+    "date": "2024-04-05",
+    "salary": 72000
+  },
+  {
+    "id": 6,
+    "name": "François Leroy",
+    "email": "francois@example.com",
+    "role": "User",
+    "status": "Actif",
+    "date": "2024-02-14",
+    "salary": 58000
+  },
+  {
+    "id": 7,
+    "name": "Gabrielle Roux",
+    "email": "gabrielle@example.com",
+    "role": "Manager",
+    "status": "Actif",
+    "date": "2024-03-22",
+    "salary": 90000
+  },
+  {
+    "id": 8,
+    "name": "Henri Blanc",
+    "email": "henri@example.com",
+    "role": "User",
+    "status": "Actif",
+    "date": "2024-01-30",
+    "salary": 62000
+  }
+]

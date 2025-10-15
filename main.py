@@ -135,6 +135,7 @@ class KivyUIDemo(App):
         self.build_datatable_section()
         self.build_popover_section()
         self.build_datepicker_section()
+        self.build_card_section()
         self.build_toast_section()
         self.build_slideover_section()
 
@@ -396,6 +397,110 @@ class KivyUIDemo(App):
         row3.add_widget(picker_future)
 
         section.add_widget(row3)
+
+        self.main_content.add_widget(section)
+
+    def build_card_section(self):
+        """Section for UCard V2"""
+        section = self.create_section()
+        section.add_widget(self.create_title("UCard V2 - Cards modernes"))
+
+        section.add_widget(
+            self.create_subtitle("Système de couleurs V2, loading avec spinner, animations fluides")
+        )
+
+        # Row 1: Variants
+        row1 = BoxLayout(size_hint_y=None, height=dp(180), spacing=dp(10))
+
+        for variant in ["elevated", "outlined", "soft", "filled"]:
+            card = UCard(
+                color="primary",
+                variant=variant,
+                title=variant.capitalize(),
+                description=f"Variant {variant}",
+                icon="layers",
+                size_hint_x=0.25,
+            )
+            row1.add_widget(card)
+
+        section.add_widget(row1)
+
+        # Row 2: Couleurs
+        section.add_widget(self.create_subtitle("Différentes couleurs"))
+
+        row2 = BoxLayout(size_hint_y=None, height=dp(180), spacing=dp(10))
+
+        for color in ["blue", "green", "purple", "orange"]:
+            card = UCard(
+                color=color,
+                variant="soft",
+                title=color.capitalize(),
+                description=f"Card {color}",
+                icon="palette",
+                badge=color.upper(),
+                size_hint_x=0.25,
+            )
+            row2.add_widget(card)
+
+        section.add_widget(row2)
+
+        # Row 3: Interactive
+        section.add_widget(self.create_subtitle("Interactivité"))
+
+        row3 = BoxLayout(size_hint_y=None, height=dp(200), spacing=dp(10))
+
+        # Clickable
+        card_click = UCard(
+            color="blue",
+            variant="elevated",
+            title="Clickable",
+            description="Cliquez-moi !",
+            icon="mouse-pointer",
+            clickable=True,
+            on_click=lambda card: print("Card clicked!"),
+            size_hint_x=0.33,
+        )
+        row3.add_widget(card_click)
+
+        # Selectable
+        card_select = UCard(
+            color="green",
+            variant="outlined",
+            title="Selectable",
+            description="Sélectionnez-moi !",
+            icon="check-square",
+            selectable=True,
+            on_select=lambda card, selected: print(f"Selected: {selected}"),
+            size_hint_x=0.33,
+        )
+        row3.add_widget(card_select)
+
+        # Loading
+        self.card_loading = UCard(
+            color="orange",
+            variant="elevated",
+            title="Loading",
+            description="Avec spinner",
+            icon="loader",
+            loading=True,
+            size_hint_x=0.33,
+        )
+        row3.add_widget(self.card_loading)
+
+        section.add_widget(row3)
+
+        # Toggle loading button
+        toggle_btn = UButton(
+            text="Toggle Loading",
+            color="orange",
+            variant="outline",
+            size_hint_y=None,
+            height=dp(40),
+            on_release=lambda x: setattr(
+                self.card_loading, "loading", not self.card_loading.loading
+            ),
+        )
+        section.add_widget(toggle_btn)
 
         self.main_content.add_widget(section)
 

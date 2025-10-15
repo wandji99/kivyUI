@@ -2,7 +2,8 @@ from kivyui.widgets.ubutton import UButton
 from kivyui.widgets.utextinput import UTextInput, create_input_with_label
 from kivyui.widgets.udropdown import UDropDown
 from kivyui.widgets.datepicker import DatePicker
-from kivyui.widgets.udatatable import UDataTable
+# UDataTable V4 - Version modulaire
+from kivyui.widgets.datatable import UDataTable
 from kivyui.widgets.ucard import (
     UCard,
     UCardHeader,

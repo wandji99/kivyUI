@@ -9,10 +9,13 @@ from kivy.properties import (
     AliasProperty,
     NumericProperty,
     OptionProperty,
+    ListProperty,
+    ObjectProperty,
 )
 from kivy.animation import Animation
 from kivy.clock import Clock
-from kivyui.data.colors import colors
+from kivy.metrics import dp
+from kivyui.data.colors import colors, get_color_for_variant
 
 KV = """
 <UModal>:
@@ -26,6 +29,11 @@ KV = """
     orientation: 'vertical'
     spacing: 0
     canvas.before:
+        PushMatrix:
+        Scale:
+            origin: self.center_x, self.center_y
+            x: self.scale_x if hasattr(self, 'scale_x') else 1
+            y: self.scale_y if hasattr(self, 'scale_y') else 1
         Color:
             rgba: root.background_color
         RoundedRectangle:
@@ -38,19 +46,21 @@ KV = """
         Line:
             rounded_rectangle: (self.x, self.y, self.width, self.height, root.radius_value) if root.show_border else (0, 0, 0, 0, 0)
             width: 1
+    canvas.after:
+        PopMatrix:
 
 <UModalHeader>:
     size_hint_y: None
     height: self.minimum_height if self.children else 0
     orientation: 'vertical'
-    padding: [24, 20, 24, 16]
-    spacing: 8
+    padding: [dp(24), dp(20), dp(24), dp(16)]
+    spacing: dp(8)
 
 <UModalHeaderTop>:
     size_hint_y: None
     height: self.minimum_height
     orientation: 'horizontal'
-    spacing: 12
+    spacing: dp(12)
 
 <UModalTitle>:
     size_hint_y: None
@@ -69,14 +79,14 @@ KV = """
 
 <UModalBody>:
     orientation: 'vertical'
-    padding: [24, 0, 24, 20]
+    padding: [dp(24), 0, dp(24), dp(20)]
 
 <UModalFooter>:
     size_hint_y: None
     height: self.minimum_height if self.children else 0
     orientation: 'horizontal'
-    padding: [24, 16, 24, 20]
-    spacing: 10
+    padding: [dp(24), dp(16), dp(24), dp(20)]
+    spacing: dp(10)
 """
 
 
@@ -137,6 +147,17 @@ class UModalContent(BoxLayout):
     variant = StringProperty("elevated")
     radius = NumericProperty(12)
     show_border = BooleanProperty(False)
+    scale_x = NumericProperty(1.0)
+    scale_y = NumericProperty(1.0)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Create scale properties for animation
+        from kivy.properties import NumericProperty
+        if not hasattr(self, 'scale_x'):
+            self.scale_x = 1.0
+        if not hasattr(self, 'scale_y'):
+            self.scale_y = 1.0
 
     def _get_radius_value(self):
         return self.radius
@@ -144,21 +165,26 @@ class UModalContent(BoxLayout):
     radius_value = AliasProperty(_get_radius_value, None, bind=["radius"])
 
     def _get_background_color(self):
-        """Background color based on variant"""
-        if self.variant == "filled":
-            color_data = colors.get(self.color, colors["stone"])
-            base = color_data.get("fill", [0.5, 0.5, 0.5, 1])
-            return [base[0], base[1], base[2], 0.1]
+        """Background color with V2 color system"""
+        color_dict = get_color_for_variant(self.color, self.variant)
+        
+        if self.variant == "outlined":
+            # Outlined has dark background
+            return [0.08, 0.08, 0.08, 1]
+        elif self.variant == "elevated":
+            # Elevated has slightly lighter background
+            return [0.12, 0.12, 0.12, 1]
         else:
-            return [0.1, 0.1, 0.1, 1]  # Dark background
+            # Soft and filled use system colors
+            return color_dict.get('bg', [0.1, 0.1, 0.1, 1])
 
     background_color = AliasProperty(_get_background_color, None, bind=["color", "variant"])
     
     def _get_border_color(self):
-        """Border color for outlined variant"""
+        """Border color with V2 color system"""
         if self.variant == "outlined":
-            color_data = colors.get(self.color, colors["stone"])
-            return color_data.get("fill", [0.5, 0.5, 0.5, 1])
+            color_dict = get_color_for_variant(self.color, 'solid')
+            return color_dict.get('bg', [0.5, 0.5, 0.5, 1])
         return [0, 0, 0, 0]
     
     border_color = AliasProperty(_get_border_color, None, bind=["color", "variant"])
@@ -166,22 +192,26 @@ class UModalContent(BoxLayout):
 
 class UModal(ModalView):
     """
-    Modal moderne inspiré de NuxtUI
+    Modal moderne inspiré de NuxtUI - V2
     
     Features:
-    - Tailles prédéfinies (small, medium, large, full)
-    - Variants (elevated, filled, outlined)
-    - Animations d'ouverture/fermeture
+    - Système de couleurs V2
+    - Tailles prédéfinies (small, medium, large, full, fullscreen)
+    - Variants (elevated, filled, outlined, soft)
+    - Animations améliorées (fade + scale)
+    - Icône dans le header
+    - Actions prédéfinies (confirm/cancel)
     - Description optionnelle
     - Scroll automatique
-    - Événements on_open, on_dismiss
+    - Overlay configurable
+    - Événements on_open, on_dismiss, on_confirm, on_cancel
     - Prevent dismiss
     """
     
     # Style
-    color = StringProperty("stone")
-    variant = OptionProperty("elevated", options=["elevated", "filled", "outlined"])
-    size_preset = OptionProperty("medium", options=["small", "medium", "large", "full", "custom"])
+    color = StringProperty("primary")
+    variant = OptionProperty("elevated", options=["elevated", "filled", "outlined", "soft"])
+    size_preset = OptionProperty("medium", options=["small", "medium", "large", "full", "fullscreen", "custom"])
     
     # Taille (utilisé si size_preset='custom')
     modal_width = NumericProperty(400)
@@ -190,27 +220,46 @@ class UModal(ModalView):
     # Contenu
     title = StringProperty("")
     description = StringProperty("")
+    icon = StringProperty("")  # Icône Lucide dans le header
     
     # Comportement
     closable = BooleanProperty(True)
     prevent_dismiss = BooleanProperty(False)
     scrollable = BooleanProperty(False)
     
+    # Actions
+    show_actions = BooleanProperty(False)  # Afficher les boutons confirm/cancel
+    confirm_text = StringProperty("Confirmer")
+    cancel_text = StringProperty("Annuler")
+    confirm_color = StringProperty("primary")
+    
     # Animation
     animation_duration = NumericProperty(0.25)
+    enable_scale_animation = BooleanProperty(True)
+    
+    # Overlay
+    overlay_color = ListProperty([0, 0, 0, 0.6])
+    
+    # Callbacks
+    on_confirm = ObjectProperty(None, allownone=True)
+    on_cancel = ObjectProperty(None, allownone=True)
     
     # Events
-    __events__ = ('on_modal_open', 'on_modal_dismiss')
+    __events__ = ('on_modal_open', 'on_modal_dismiss', 'on_modal_confirm', 'on_modal_cancel')
     
     def __init__(self, **kwargs):
+        # Extraire callbacks avant super().__init__
+        self.on_confirm = kwargs.pop('on_confirm', None)
+        self.on_cancel = kwargs.pop('on_cancel', None)
+        
         # Extraire size_preset avant super().__init__
         size_preset = kwargs.pop('size', kwargs.get('size_preset', 'medium'))
         if size_preset != 'custom':
             kwargs['size_preset'] = size_preset
         
-        # Configurer l'overlay avant l'initialisation
+        # Configurer l'overlay avec la couleur personnalisée
         if "overlay_color" not in kwargs:
-            kwargs["overlay_color"] = [0, 0, 0, 0.5]
+            kwargs["overlay_color"] = self.overlay_color
         
         super().__init__(**kwargs)
         
@@ -225,6 +274,20 @@ class UModal(ModalView):
         # Header
         self.header = UModalHeader(modal=self)
         self.header_top = UModalHeaderTop()
+        
+        # Icône optionnelle
+        if self.icon:
+            from kivyui.widgets.ubutton import UButton
+            icon_widget = UButton(
+                left_icon=self.icon,
+                text="",
+                color=self.color,
+                variant="ghost",
+                size_hint_x=None,
+                width=dp(40),
+                disabled=True,  # Juste décoratif
+            )
+            self.header_top.add_widget(icon_widget)
         
         if self.title:
             self.title_label = UModalTitle(text=self.title)
@@ -255,6 +318,31 @@ class UModal(ModalView):
         
         # Footer
         self.footer = UModalFooter()
+        
+        # Ajouter les boutons d'action si demandé
+        if self.show_actions:
+            from kivyui.widgets.ubutton import UButton
+            
+            # Bouton Cancel
+            self.cancel_button = UButton(
+                text=self.cancel_text,
+                color=self.color,
+                variant="ghost",
+                size_variant="md",
+            )
+            self.cancel_button.bind(on_release=self._on_cancel_click)
+            self.footer.add_widget(self.cancel_button)
+            
+            # Bouton Confirm
+            self.confirm_button = UButton(
+                text=self.confirm_text,
+                color=self.confirm_color,
+                variant="solid",
+                size_variant="md",
+            )
+            self.confirm_button.bind(on_release=self._on_confirm_click)
+            self.footer.add_widget(self.confirm_button)
+        
         self.content_widget.add_widget(self.footer)
         
         # Bindings
@@ -265,17 +353,22 @@ class UModal(ModalView):
         self.bind(size_preset=self._apply_size_preset)
     
     def _apply_size_preset(self, *args):
-        """Apply predefined size"""
+        """Apply predefined size with V2 presets"""
         sizes = {
-            'small': (300, 200),
-            'medium': (400, 300),
-            'large': (600, 400),
-            'full': (None, None),  # Will be set to window size
+            'small': (dp(320), dp(240)),
+            'medium': (dp(480), dp(360)),
+            'large': (dp(640), dp(480)),
+            'full': (None, None),  # 95% of window
+            'fullscreen': (None, None),  # 100% of window
         }
         
         if self.size_preset in sizes:
             width, height = sizes[self.size_preset]
-            if self.size_preset == 'full':
+            if self.size_preset == 'fullscreen':
+                from kivy.core.window import Window
+                self.modal_width = Window.width
+                self.modal_height = Window.height
+            elif self.size_preset == 'full':
                 from kivy.core.window import Window
                 self.modal_width = Window.width * 0.95
                 self.modal_height = Window.height * 0.95
@@ -325,7 +418,7 @@ class UModal(ModalView):
             self.dispatch('on_modal_dismiss')
     
     def _animate_in(self):
-        """Fade and scale in animation"""
+        """Fade and scale in animation with V2 improvements"""
         # Fade in overlay
         anim_overlay = Animation(
             opacity=1,
@@ -334,17 +427,29 @@ class UModal(ModalView):
         )
         anim_overlay.start(self)
         
-        # Fade in content
+        # Fade in content with optional scale
         if hasattr(self, 'content_widget'):
-            anim_content = Animation(
-                opacity=1,
-                duration=self.animation_duration,
-                t='out_cubic'
-            )
+            if self.enable_scale_animation:
+                # Start from 95% scale
+                self.content_widget.scale_x = 0.95
+                self.content_widget.scale_y = 0.95
+                anim_content = Animation(
+                    opacity=1,
+                    scale_x=1.0,
+                    scale_y=1.0,
+                    duration=self.animation_duration,
+                    t='out_cubic'
+                )
+            else:
+                anim_content = Animation(
+                    opacity=1,
+                    duration=self.animation_duration,
+                    t='out_cubic'
+                )
             anim_content.start(self.content_widget)
     
     def _animate_out(self):
-        """Fade out animation then dismiss"""
+        """Fade out animation with optional scale then dismiss"""
         # Fade out
         anim_overlay = Animation(
             opacity=0,
@@ -353,11 +458,21 @@ class UModal(ModalView):
         )
         
         if hasattr(self, 'content_widget'):
-            anim_content = Animation(
-                opacity=0,
-                duration=self.animation_duration * 0.7,
-                t='in_cubic'
-            )
+            if self.enable_scale_animation:
+                # Scale down to 95%
+                anim_content = Animation(
+                    opacity=0,
+                    scale_x=0.95,
+                    scale_y=0.95,
+                    duration=self.animation_duration * 0.7,
+                    t='in_cubic'
+                )
+            else:
+                anim_content = Animation(
+                    opacity=0,
+                    duration=self.animation_duration * 0.7,
+                    t='in_cubic'
+                )
             anim_content.start(self.content_widget)
         
         anim_overlay.bind(on_complete=lambda *args: self._complete_dismiss())
@@ -376,6 +491,20 @@ class UModal(ModalView):
         """Ajouter un bouton au pied du modal"""
         self.footer.add_widget(button)
     
+    def _on_confirm_click(self, *args):
+        """Handle confirm button click"""
+        self.dispatch('on_modal_confirm')
+        if self.on_confirm and callable(self.on_confirm):
+            self.on_confirm(self)
+        self.dismiss()
+    
+    def _on_cancel_click(self, *args):
+        """Handle cancel button click"""
+        self.dispatch('on_modal_cancel')
+        if self.on_cancel and callable(self.on_cancel):
+            self.on_cancel(self)
+        self.dismiss()
+    
     # Event handlers (can be overridden)
     def on_modal_open(self):
         """Called when modal opens"""
@@ -383,6 +512,14 @@ class UModal(ModalView):
     
     def on_modal_dismiss(self):
         """Called when modal dismisses"""
+        pass
+    
+    def on_modal_confirm(self):
+        """Called when confirm button is clicked"""
+        pass
+    
+    def on_modal_cancel(self):
+        """Called when cancel button is clicked"""
         pass
 
 
