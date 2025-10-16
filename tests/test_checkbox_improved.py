@@ -1,6 +1,11 @@
 """
 Test amélioré pour UCheckbox avec toutes les nouvelles fonctionnalités
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
@@ -250,7 +255,7 @@ class TestCheckboxImprovedApp(App):
         
         check_all_btn = UButton(
             text='Check All',
-            icon='check-square',
+            icon='square-check',
             color='green',
             size_hint_x=None,
             width=dp(120)
@@ -348,7 +353,7 @@ class TestCheckboxImprovedApp(App):
         # Validate button
         validate_btn = UButton(
             text='Validate',
-            icon='check-circle',
+            icon='circle-check',
             color='green',
             size_hint=(None, None),
             size=(dp(150), dp(40))

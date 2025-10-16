@@ -9,6 +9,7 @@ from kivy.properties import (
     NumericProperty,
     ListProperty,
     OptionProperty,
+    ObjectProperty,
 )
 from kivy.animation import Animation
 from kivy.clock import Clock
@@ -21,12 +22,23 @@ KV = """
     size_hint: None, None
     size: root.checkbox_size, root.checkbox_size
     canvas.before:
+        # Ring/Focus effect
+        Color:
+            rgba: root.ring_color
+        RoundedRectangle:
+            size: (self.width + root.ring_width * 2, self.height + root.ring_width * 2)
+            pos: (self.x - root.ring_width, self.y - root.ring_width)
+            radius: [root.radius_value + root.ring_width]
+        
+        # Background
         Color:
             rgba: root.background_color
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [root.radius_value]
+        
+        # Border
         Color:
             rgba: root.border_color if root.show_border else (0, 0, 0, 0)
         Line:
@@ -58,6 +70,14 @@ KV = """
     color: root.description_color
     font_size: '12sp'
 
+<UCheckboxHelp>:
+    size_hint_y: None
+    height: self.texture_size[1] if self.text else 0
+    text_size: self.width, None
+    color: root.help_color
+    font_size: '11sp'
+    italic: True
+
 <UCheckboxContainer>:
     orientation: 'horizontal'
     spacing: 8
@@ -80,6 +100,10 @@ class UCheckboxLabel(Label):
 
 class UCheckboxDescription(Label):
     description_color = ListProperty([0.6, 0.6, 0.6, 1])
+
+
+class UCheckboxHelp(Label):
+    help_color = ListProperty([0.5, 0.5, 0.5, 1])
 
 
 class UCheckboxContainer(HoverBehavior, ButtonBehavior, BoxLayout):
@@ -143,8 +167,9 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
     # Propriétés principales
     checked = BooleanProperty(False)
     indeterminate = BooleanProperty(False)  # État "partiellement coché"
-    color = StringProperty('blue')
-    size_variant = StringProperty('medium')  # 'small', 'medium', 'large'
+    color = StringProperty('primary')
+    variant = StringProperty('solid')  # 'solid', 'outline', 'soft', 'ghost'
+    size_variant = StringProperty('md')  # 'xs', 'sm', 'md', 'lg', 'xl'
     disabled = BooleanProperty(False)
     value = StringProperty('')  # Valeur associée à la checkbox
     
@@ -158,8 +183,13 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
     border_width = NumericProperty(2)
     show_border = BooleanProperty(True)
     
+    # Ring/Focus effect
+    ring_width = NumericProperty(0)
+    ring_color = ListProperty([0, 0, 0, 0])
+    
     # Animation
     icon_opacity = NumericProperty(0)
+    scale = NumericProperty(1.0)
     
     # Propriétés de couleur
     background_color = ListProperty([0, 0, 0, 0])
@@ -170,15 +200,22 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
     required = BooleanProperty(False)
     error_message = StringProperty('')
     
+    # Callbacks
+    on_change = ObjectProperty(None, allownone=True)
+    
     # Groupe (optionnel)
     group = None
     
     def __init__(self, **kwargs):
+        # Extract callback before super().__init__
+        self.on_change = kwargs.pop('on_change', None)
+        
         super().__init__(**kwargs)
         self.bind(checked=self._on_checked_change)
         self.bind(indeterminate=self._on_indeterminate_change)
         self.bind(size_variant=self._update_sizes)
         self.bind(color=self._update_colors)
+        self.bind(variant=self._update_colors)
         self.bind(hovered=self._update_colors, disabled=self._update_colors)
         
         self._update_sizes()
@@ -188,12 +225,22 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
     def _update_sizes(self, *args):
         """Met à jour les tailles selon le variant"""
         size_map = {
-            'small': {'size': 16, 'radius': 3, 'border': 1.5, 'font': 12},
-            'medium': {'size': 20, 'radius': 4, 'border': 2, 'font': 14},
-            'large': {'size': 24, 'radius': 5, 'border': 2, 'font': 16}
+            'xs': {'size': 14, 'radius': 2, 'border': 1.5, 'font': 10},
+            'sm': {'size': 16, 'radius': 3, 'border': 1.5, 'font': 12},
+            'md': {'size': 20, 'radius': 4, 'border': 2, 'font': 14},
+            'lg': {'size': 24, 'radius': 5, 'border': 2, 'font': 16},
+            'xl': {'size': 28, 'radius': 6, 'border': 2.5, 'font': 18}
         }
         
-        sizes = size_map.get(self.size_variant, size_map['medium'])
+        # Backward compatibility
+        if self.size_variant == 'small':
+            self.size_variant = 'sm'
+        elif self.size_variant == 'medium':
+            self.size_variant = 'md'
+        elif self.size_variant == 'large':
+            self.size_variant = 'lg'
+        
+        sizes = size_map.get(self.size_variant, size_map['md'])
         self.checkbox_size = sizes['size']
         self.radius_value = sizes['radius']
         self.border_width = sizes['border']
@@ -228,6 +275,10 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
         self._update_colors()
         self._animate_icon()
         Clock.schedule_once(self._setup_icon, 0)
+        
+        # Call on_change callback
+        if self.on_change and callable(self.on_change):
+            self.on_change(self, self.checked)
     
     def _on_indeterminate_change(self, *args):
         """Handle indeterminate state change"""
@@ -238,19 +289,34 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
         Clock.schedule_once(self._setup_icon, 0)
     
     def _animate_icon(self):
-        """Animate icon appearance/disappearance"""
+        """Animate icon appearance/disappearance with scale effect"""
         if self.checked or self.indeterminate:
-            # Fade in
-            anim = Animation(icon_opacity=1, duration=0.15, t='out_cubic')
+            # Scale + fade in
+            anim = Animation(icon_opacity=1, scale=1.0, duration=0.2, t='out_back')
         else:
-            # Fade out
-            anim = Animation(icon_opacity=0, duration=0.15, t='in_cubic')
+            # Scale + fade out
+            anim = Animation(icon_opacity=0, scale=0.8, duration=0.15, t='in_cubic')
         anim.start(self)
 
     def _update_colors(self, *args):
-        """Met à jour les couleurs selon l'état"""
-        color_data = colors.get(self.color, colors['blue'])
+        """Met à jour les couleurs selon l'état et le variant"""
+        # Map color aliases
+        color_name = self.color
+        if color_name == 'primary':
+            color_name = 'blue'
+        elif color_name == 'success':
+            color_name = 'green'
+        elif color_name == 'warning':
+            color_name = 'orange'
+        elif color_name == 'error':
+            color_name = 'red'
+        
+        color_data = colors.get(color_name, colors['blue'])
         base_color = color_data.get('fill', [0.3, 0.6, 1, 1])
+        
+        # Reset ring
+        self.ring_width = 0
+        self.ring_color = [0, 0, 0, 0]
         
         if self.disabled:
             # État désactivé
@@ -262,30 +328,78 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
                 self.border_color = [0.2, 0.2, 0.2, 1]
             self.check_color = [0.4, 0.4, 0.4, 1]
             self.show_border = True
+            
         elif self.checked or self.indeterminate:
             # État coché ou indeterminate
-            if self.hovered:
-                # Plus lumineux au hover
-                self.background_color = [
-                    min(1, base_color[0] * 1.15),
-                    min(1, base_color[1] * 1.15),
-                    min(1, base_color[2] * 1.15),
-                    base_color[3]
-                ]
-            else:
+            if self.variant == 'solid':
                 self.background_color = base_color
-            self.border_color = self.background_color
-            self.check_color = color_data.get('font', [1, 1, 1, 1])
-            self.show_border = True
+                self.border_color = base_color
+                self.check_color = color_data.get('font', [1, 1, 1, 1])
+                self.show_border = True
+                
+                if self.hovered:
+                    # Ring effect on hover
+                    self.ring_width = 2
+                    self.ring_color = [base_color[0], base_color[1], base_color[2], 0.3]
+                    # Slightly brighter
+                    self.background_color = [
+                        min(1, base_color[0] * 1.1),
+                        min(1, base_color[1] * 1.1),
+                        min(1, base_color[2] * 1.1),
+                        base_color[3]
+                    ]
+                    
+            elif self.variant == 'outline':
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = base_color
+                self.check_color = base_color
+                self.show_border = True
+                
+                if self.hovered:
+                    self.ring_width = 2
+                    self.ring_color = [base_color[0], base_color[1], base_color[2], 0.2]
+                    self.background_color = [base_color[0], base_color[1], base_color[2], 0.1]
+                    
+            elif self.variant == 'soft':
+                self.background_color = [base_color[0], base_color[1], base_color[2], 0.15]
+                self.border_color = [base_color[0], base_color[1], base_color[2], 0.3]
+                self.check_color = base_color
+                self.show_border = True
+                
+                if self.hovered:
+                    self.ring_width = 2
+                    self.ring_color = [base_color[0], base_color[1], base_color[2], 0.2]
+                    self.background_color = [base_color[0], base_color[1], base_color[2], 0.25]
+                    
+            else:  # ghost
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.check_color = base_color
+                self.show_border = False
+                
+                if self.hovered:
+                    self.background_color = [base_color[0], base_color[1], base_color[2], 0.1]
         else:
             # État non coché
-            self.background_color = [0, 0, 0, 0]  # Transparent
-            if self.hovered:
-                self.border_color = base_color
+            if self.variant == 'ghost':
+                self.background_color = [0, 0, 0, 0]
+                self.border_color = [0, 0, 0, 0]
+                self.show_border = False
+                
+                if self.hovered:
+                    self.background_color = [0.2, 0.2, 0.2, 0.1]
+                    self.border_color = [0.3, 0.3, 0.3, 0.5]
+                    self.show_border = True
             else:
-                self.border_color = [0.3, 0.3, 0.3, 1]  # Gris neutre
-            self.check_color = [1, 1, 1, 1]
-            self.show_border = True
+                self.background_color = [0, 0, 0, 0]
+                if self.hovered:
+                    self.border_color = base_color
+                    self.ring_width = 2
+                    self.ring_color = [base_color[0], base_color[1], base_color[2], 0.15]
+                else:
+                    self.border_color = [0.3, 0.3, 0.3, 1]
+                self.check_color = [1, 1, 1, 1]
+                self.show_border = True
         
         # Update icon color if it exists
         if hasattr(self, 'check_icon_widget'):
@@ -323,8 +437,19 @@ class UCheckbox(HoverBehavior, ButtonBehavior, BoxLayout):
         Window.set_system_cursor('arrow')
 
 
-def create_checkbox_with_label(text="", description="", value="", **checkbox_kwargs):
-    """Fonction utilitaire pour créer une checkbox avec label et description"""
+def create_checkbox_with_label(text="", description="", help_text="", value="", **checkbox_kwargs):
+    """Fonction utilitaire pour créer une checkbox avec label, description et help text
+    
+    Args:
+        text: Label principal
+        description: Description sous le label
+        help_text: Texte d'aide en italique (nouveau)
+        value: Valeur associée
+        **checkbox_kwargs: Arguments pour UCheckbox
+    
+    Returns:
+        tuple: (container, checkbox)
+    """
     main_container = BoxLayout(orientation='vertical', spacing=4, size_hint_y=None)
     main_container.bind(minimum_height=main_container.setter('height'))
     
@@ -336,7 +461,7 @@ def create_checkbox_with_label(text="", description="", value="", **checkbox_kwa
     container.add_widget(checkbox)
     
     # Label et description dans un container vertical
-    if text or description:
+    if text or description or help_text:
         text_container = BoxLayout(orientation='vertical', spacing=2, size_hint_y=None)
         text_container.bind(minimum_height=text_container.setter('height'))
         
@@ -347,6 +472,10 @@ def create_checkbox_with_label(text="", description="", value="", **checkbox_kwa
         if description:
             desc = UCheckboxDescription(text=description)
             text_container.add_widget(desc)
+        
+        if help_text:
+            help_label = UCheckboxHelp(text=help_text)
+            text_container.add_widget(help_label)
         
         container.add_widget(text_container)
     

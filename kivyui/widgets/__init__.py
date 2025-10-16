@@ -61,3 +61,4 @@ from kivyui.widgets.utoast import UToast, toast
 from kivyui.widgets.uslideover import USlideover
 from kivyui.widgets.udrawer import UDrawer
 from kivyui.widgets.upopover import UPopover
+from kivyui.widgets.uloading import ULoading

@@ -1,6 +1,11 @@
 """
 Test rapide du UCard modernisé
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
@@ -48,7 +53,7 @@ class QuickCardApp(App):
         card = UCard(
             title="Card Sélectionnable",
             description="Cliquez pour sélectionner",
-            icon="check-square",
+            icon="square-check",
             selectable=True,
             on_select=on_select,
             color="purple",

@@ -468,7 +468,7 @@ class KivyUIDemo(App):
             variant="outlined",
             title="Selectable",
             description="Sélectionnez-moi !",
-            icon="check-square",
+            icon="square-check",
             selectable=True,
             on_select=lambda card, selected: print(f"Selected: {selected}"),
             size_hint_x=0.33,
@@ -810,7 +810,7 @@ class KivyUIDemo(App):
         """Arrête le loading"""
         instance.loading = False
         instance.text = "Done!"
-        instance.icon = "check-circle"
+        instance.icon = "circle-check"
         Clock.schedule_once(lambda dt: self.reset_demo_loading(instance), 2)
     
     def reset_demo_loading(self, instance):

@@ -5,6 +5,82 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.8.0] - 2025-10-15
+
+### ✨ UCheckbox V2 - Améliorations Inspirées de NuxtUI
+
+#### Ajouté
+
+**Système de Variants**
+
+- Variant `solid` - Fond coloré plein (défaut)
+- Variant `outline` - Bordure colorée, fond transparent
+- Variant `soft` - Fond coloré semi-transparent
+- Variant `ghost` - Minimal, sans bordure
+
+**Ring/Focus Effects**
+
+- Effet de ring coloré au hover pour meilleure indication visuelle
+- Adapté à chaque variant
+- Animation fluide
+
+**Système de Tailles Amélioré**
+
+- Taille `xs` - 14px (nouveau)
+- Taille `sm` - 16px (anciennement 'small')
+- Taille `md` - 20px (anciennement 'medium', défaut)
+- Taille `lg` - 24px (anciennement 'large')
+- Taille `xl` - 28px (nouveau)
+
+**Couleurs Sémantiques**
+
+- Alias `primary` → blue
+- Alias `success` → green
+- Alias `warning` → orange
+- Alias `error` → red
+
+**Help Text**
+
+- Nouveau composant `UCheckboxHelp` pour texte d'aide en italique
+- Support dans `create_checkbox_with_label(help_text=...)`
+
+**Callback on_change**
+
+- Nouveau callback appelé à chaque changement d'état
+- Signature: `on_change(checkbox, checked)`
+
+**Animations Améliorées**
+
+- Animation scale + opacity (au lieu de juste opacity)
+- Effet bounce au check (`t='out_back'`)
+- Transitions plus fluides et naturelles
+
+#### Tests
+
+- `tests/test_ucheckbox_v2.py` - Test complet des nouvelles fonctionnalités
+- `examples/ucheckbox_showcase.py` - Showcase interactif
+
+#### Documentation
+
+- `UCHECKBOX_V2_COMPLETE.md` - Documentation complète
+- `UCHECKBOX_V2_SUMMARY.md` - Résumé des améliorations
+- `UCHECKBOX_V2_SESSION.md` - Récapitulatif de session
+
+#### Rétrocompatibilité
+
+- ✅ 100% maintenue - aucun breaking change
+- Conversion automatique des anciennes tailles
+- Toutes les anciennes APIs fonctionnent
+
+### 🐛 Corrections
+
+**Icônes Lucide**
+
+- Correction `check-circle` → `circle-check` dans UAlert
+- Correction `x-circle` → `circle-x` dans UAlert
+- Correction `alert-triangle` → `triangle-alert` dans UAlert
+- Correction `check-square` → `square-check` dans test_card_quick.py
+
 ## [0.7.0] - 2024-10-15
 
 ### 🚀 UDataTable V5 - Virtualisation et Performance 100x

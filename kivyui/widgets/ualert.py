@@ -210,10 +210,17 @@ class UAlert(BoxLayout):
         self.on_close = kwargs.pop('on_close', None)
         self.on_action_callback = kwargs.pop('on_action', None)
         
+        # Références aux composants pour mise à jour dynamique
+        self.title_label = None
+        self.description_label = None
+        self.icon_widget = None
+        
         super().__init__(**kwargs)
         self.bind(alert_type=self._update_colors)
         self.bind(variant=self._update_colors)
         self.bind(color=self._update_colors)
+        self.bind(title=self._on_title_change)
+        self.bind(description=self._on_description_change)
 
         # Créer les composants
         self._create_components()
@@ -237,17 +244,17 @@ class UAlert(BoxLayout):
             avatar_widget.avatar_bg_color = self._get_icon_color()
             self.add_widget(avatar_widget)
         elif self.icon or self.alert_type:
-            icon_widget = UAlertIcon()
-            icon_widget.icon_text = self._get_icon_text()
-            icon_widget.icon_color = self._get_icon_color()
+            self.icon_widget = UAlertIcon()
+            self.icon_widget.icon_text = self._get_icon_text()
+            self.icon_widget.icon_color = self._get_icon_color()
             # Utiliser LucideIcons si disponible
             try:
                 from kivyui.icons import IconFont
                 IconFont.load()
-                icon_widget.icon_font_name = 'LucideIcons'
-            except:
-                icon_widget.icon_font_name = 'Roboto'
-            self.add_widget(icon_widget)
+                self.icon_widget.icon_font_name = 'LucideIcons'
+            except (ImportError, AttributeError):
+                self.icon_widget.icon_font_name = 'Roboto'
+            self.add_widget(self.icon_widget)
 
         # Contenu
         self.content = UAlertContent()
@@ -283,20 +290,25 @@ class UAlert(BoxLayout):
             self.add_widget(self.close_button)
 
     def _get_icon_text(self):
-        """Retourne le texte de l'icône selon le type (Lucide ou fallback)"""
+        """Retourne le texte de l'icône selon le type (Lucide ou fallback)
+        
+        Returns:
+            str: Caractère d'icône Lucide ou emoji de fallback
+        """
         # Si icône custom définie
         if self.icon:
             try:
                 from kivyui.icons import icon
                 return icon(self.icon)
-            except:
+            except (ImportError, AttributeError, KeyError) as e:
+                print(f"Warning: Could not load icon '{self.icon}': {e}")
                 return self.icon
         
         # Mapping vers icônes Lucide
         lucide_map = {
-            "success": "check-circle",
-            "error": "x-circle",
-            "warning": "alert-triangle",
+            "success": "circle-check",
+            "error": "circle-x",
+            "warning": "triangle-alert",
             "info": "info"
         }
         
@@ -313,12 +325,16 @@ class UAlert(BoxLayout):
         try:
             from kivyui.icons import icon
             return icon(lucide_name)
-        except:
+        except (ImportError, AttributeError, KeyError):
             # Fallback sur emoji
             return emoji_map.get(self.alert_type, "ℹ")
 
     def _get_icon_color(self):
-        """Retourne la couleur de l'icône selon le type"""
+        """Retourne la couleur de l'icône selon le type et variant
+        
+        Returns:
+            list: Couleur RGBA [r, g, b, a]
+        """
         color_data = colors.get(self._get_color_name(), colors["blue"])
         
         if self.variant == "solid":
@@ -429,13 +445,21 @@ class UAlert(BoxLayout):
         return color_map.get(self.alert_type, "blue")
 
     def _start_timeout(self):
-        """Démarre le timeout pour fermeture automatique"""
+        """Démarre le timeout pour fermeture automatique
+        
+        Annule tout timeout existant avant d'en créer un nouveau.
+        """
         if self._timeout_event:
             self._timeout_event.cancel()
         self._timeout_event = Clock.schedule_once(lambda dt: self.dismiss(), self.timeout)
     
     def on_action(self, action_data):
-        """Appelé quand une action est cliquée"""
+        """Appelé quand une action est cliquée
+        
+        Args:
+            action_data: Dictionnaire contenant les données de l'action
+                        {'label': str, 'callback': callable}
+        """
         # Appeler le callback de l'action
         callback = action_data.get('callback')
         if callback and callable(callback):
@@ -446,7 +470,15 @@ class UAlert(BoxLayout):
             self.on_action_callback(self, action_data)
     
     def dismiss(self, animated=True):
-        """Ferme l'alert en la retirant de son parent"""
+        """Ferme l'alert en la retirant de son parent
+        
+        Args:
+            animated: Si True, anime la disparition (défaut: True)
+        
+        Example:
+            alert.dismiss()  # Avec animation
+            alert.dismiss(animated=False)  # Sans animation
+        """
         # Annuler le timeout si actif
         if self._timeout_event:
             self._timeout_event.cancel()
@@ -468,6 +500,59 @@ class UAlert(BoxLayout):
         """Retire le widget de son parent"""
         if self.parent:
             self.parent.remove_widget(self)
+    
+    def _on_title_change(self, instance, value):
+        """Appelé quand le titre change
+        
+        Args:
+            instance: Instance de UAlert
+            value: Nouvelle valeur du titre
+        """
+        if self.title_label:
+            self.title_label.text = value
+    
+    def _on_description_change(self, instance, value):
+        """Appelé quand la description change
+        
+        Args:
+            instance: Instance de UAlert
+            value: Nouvelle valeur de la description
+        """
+        if self.description_label:
+            self.description_label.text = value
+    
+    def update_content(self, title=None, description=None):
+        """Met à jour le contenu de l'alert dynamiquement
+        
+        Args:
+            title: Nouveau titre (optionnel)
+            description: Nouvelle description (optionnel)
+        
+        Example:
+            alert.update_content(
+                title="Nouveau titre",
+                description="Nouvelle description"
+            )
+        """
+        if title is not None:
+            self.title = title
+        if description is not None:
+            self.description = description
+    
+    def update_type(self, alert_type):
+        """Change le type d'alert dynamiquement
+        
+        Args:
+            alert_type: Nouveau type ('success', 'error', 'warning', 'info')
+        
+        Example:
+            alert.update_type('success')
+        """
+        self.alert_type = alert_type
+        # Mettre à jour l'icône si présente
+        if self.icon_widget:
+            self.icon_widget.icon_text = self._get_icon_text()
+            self.icon_widget.icon_color = self._get_icon_color()
 
 
 def create_success_alert(title="Succès", description="", closable=True, **kwargs):
